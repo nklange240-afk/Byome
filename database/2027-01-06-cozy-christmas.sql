@@ -51,8 +51,8 @@ insert into public.events (key, name, tagline, starts_at, ends_at, grace_until, 
 values ('christmas-2026', 'Cozy Christmas',
         'Trim the tree, spread some cheer and stamp your calendar. New challenges every Saturday.',
         '2026-11-28 00:00 America/Chicago', '2027-01-04 23:59 America/Chicago', '2027-01-18 23:59 America/Chicago',
-        'biome-assets/pot-christmas-tree.png', 'tundra', true)
-on conflict (key) do update set calendar = true;
+        'biome-assets/event-christmas-2026.png', 'tundra', true)
+on conflict (key) do update set calendar = true, badge_image = excluded.badge_image;
 
 -- The review checkboxes each event shows (null: that box isn't shown)
 alter table public.events add column if not exists seasonal_label text;
