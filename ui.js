@@ -97,20 +97,21 @@ const UI = (function () {
   // ---------- Accessibility settings ----------
   // A small panel (from the footer's "Accessibility" link) for the settings
   // in a11y.js. Changes apply straight away and are saved on this device.
+  // (in a note, **words** are shown in bold: the names of the options)
   const A11Y_GROUPS = [
     { name: "motion", legend: "Motion", options: [["device", "Match my device"], ["reduce", "Reduce motion"]],
-      note: "Reduce motion keeps the biomes still and makes pop-ups appear without animation." },
+      note: "**Reduce motion** keeps the biomes still and makes pop-ups appear without animation." },
     { name: "text", legend: "Text size", options: [["default", "Standard"], ["large", "Large"], ["xlarge", "Extra large"]] },
     { name: "contrast", legend: "Contrast", options: [["default", "Standard"], ["high", "Higher contrast"]],
-      note: "Higher contrast shows all text at full strength, outlines fields and buttons more clearly, underlines links and quiets the background art." },
+      note: "**Higher contrast** shows all text at full strength, outlines fields and buttons more clearly, underlines links and quiets the background art." },
     { name: "background", legend: "Backgrounds", options: [["full", "Full biomes"], ["calm", "Calm"]],
-      note: "Calm hides the biome art and the drifting specks, keeping just the colors. Easier on busy minds, tired eyes and older phones." },
+      note: "**Calm** hides the biome art and the drifting specks, keeping just the colors. Easier on busy minds, tired eyes and older phones." },
     { name: "font", legend: "Font", options: [["default", "Standard"], ["readable", "Easy-reading"]],
-      note: "Easy-reading uses Atkinson Hyperlegible, a font designed so similar letters are easy to tell apart." },
+      note: "**Easy-reading** uses Atkinson Hyperlegible, a font designed so similar letters are easy to tell apart." },
     { name: "catch", legend: "Catchable items", options: [["moving", "Drifting"], ["still", "Still, with a button"], ["off", "Off"]],
-      note: "Now and then something drifts across the screen (a leaf, a snowflake...), and catching it gives a prize. Drifting: tap it as it floats by. Still, with a button: it waits in a corner instead of moving, with a \u201cCatch it\u201d button (also used when motion is reduced). Off: none appear." },
+      note: "Now and then something drifts across the screen (a leaf, a snowflake...), and catching it gives a prize. **Drifting**: tap it as it floats by. **Still, with a button**: it waits in a corner instead of moving, with a \u201cCatch it\u201d button (also used when motion is reduced). **Off**: none appear." },
     { name: "safety", legend: "If I miss something drifting", options: [["off", "It's gone"], ["button", "Bring it back"], ["auto", "Catch it for me"]],
-      note: "A safety net while things are drifting: you can still try to catch each one as it floats by. Bring it back: if one floats off the screen before you catch it, it comes back in a corner with a \u201cCatch it\u201d button. Catch it for me: it's caught for you instead." },
+      note: "A safety net while things are drifting: you can still try to catch each one as it floats by. **Bring it back**: if one floats off the screen before you catch it, it comes back in a corner with a \u201cCatch it\u201d button. **Catch it for me**: it's caught for you instead." },
   ];
 
   function openAccessibility() {
@@ -137,7 +138,11 @@ const UI = (function () {
         choices.appendChild(choice);
       });
       set.appendChild(choices);
-      if (group.note) set.appendChild(el("p", "a11y-note", group.note));
+      if (group.note) {
+        const note = el("p", "a11y-note");
+        group.note.split("**").forEach((part, k) => note.append(k % 2 ? el("strong", null, part) : part));
+        set.appendChild(note);
+      }
       dialog.appendChild(set);
     });
 
