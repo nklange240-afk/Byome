@@ -6581,6 +6581,26 @@ dialog.a11y-dialog {
   top: 0;
 }
 
+.event-reward-points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 0.7rem;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.event-reward-points strong {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+}
+
 .event-reward-soon {
   font-size: 0.75rem;
   opacity: 0.8;
