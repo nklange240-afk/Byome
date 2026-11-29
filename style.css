@@ -2174,6 +2174,15 @@ select:focus-visible {
   pointer-events: none;
 }
 
+/* A shelf decoration hung on one plank (open shelves), over everything */
+.biome-plank-overlay {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  z-index: 4;
+  pointer-events: none;
+}
+
 /* Shelf style switch (Bookcase / Open shelves) */
 .shelf-style {
   display: flex;

@@ -123,5 +123,6 @@ from (values
   ('2027-01-05-threats.sql',              exists (select 1 from public.crisis_phrases where phrase = 'want to hurt somebody')),
   ('2027-01-06-cozy-christmas.sql',       exists (select 1 from fn where name = 'cc_qualify')),
   ('2027-01-07-calendar-21.sql',          exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'calendar_prizes')),
-  ('2027-01-08-poinsettia-shelf.sql',     exists (select 1 from public.biome_items where key = 'poinsettia-shelf'))
+  ('2027-01-08-poinsettia-shelf.sql',     exists (select 1 from public.biome_items where key = 'poinsettia-shelf')),
+  ('2027-01-09-string-lights.sql',        exists (select 1 from public.biome_items where key = 'string-lights'))
 ) as checks(file, ok);

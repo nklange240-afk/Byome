@@ -93,6 +93,13 @@ const BIOME = (function () {
   // A shelf skin's plank (same canvas as the plain one); skins without
   // their own plank yet use the plain wood
   const PLANK_SKINS = { "painted-shelf": "biome-assets/plank-painted.png", "poinsettia-shelf": "biome-assets/plank-poinsettia.png" };
+  // A shelf decoration's version for one plank, where there is one: drawn
+  // on the plank's canvas (1144 wide, its top lined up with the plank's
+  // top), x and w in those units, as it can reach past the plank's ends.
+  // Others show on the bookcase only.
+  const PLANK_OVERLAYS = {
+    "string-lights": { image: "biome-assets/overlay-string-lights-plank.png", x: -10, w: 1164 },
+  };
   function layoutPlanks() {
     const w = OPENING.width;
     const plankH = (w * PLANK.h) / PLANK.w;
@@ -269,13 +276,14 @@ const BIOME = (function () {
     wrap.setAttribute("role", "group");
 
     // Open shelves use the shelf skin's plank where there is one (see
-    // PLANK_SKINS), and no shelf decorations yet
+    // PLANK_SKINS), and a shelf decoration's plank version (PLANK_OVERLAYS)
     const shelf = open ? null : items[shelfKey] || items["default-shelf"];
     wrap.setAttribute("aria-label", open ? "Plant shelves" : shelf ? "Plant shelf: " + shelf.name : "Plant shelf");
     if (shelf) wrap.appendChild(img("biome-shelf-img", shelf.image, ""));
-    // A shelf decoration covers the whole shelf (same canvas), behind the pots
-    const overlay = !open && opts.overlay && items[opts.overlay];
+    // A shelf decoration covers the whole shelf (same canvas), over the pots
+    const overlay = opts.overlay && items[opts.overlay];
     if (shelf && overlay) wrap.appendChild(img("biome-shelf-overlay", overlay.image, ""));
+    const plankOverlay = open && overlay ? PLANK_OVERLAYS[opts.overlay] : null;
 
     // Where each spot goes: on the bookcase, or on its plank
     const entries = [];
@@ -290,6 +298,13 @@ const BIOME = (function () {
         const board = img("biome-plank", PLANK_SKINS[shelfKey] || PLANK.image, "");
         board.style.top = ((row.headroom / row.h) * 100).toFixed(3) + "%";
         rowEl.appendChild(board);
+        if (plankOverlay) {
+          const deco = img("biome-plank-overlay", plankOverlay.image, "");
+          deco.style.top = board.style.top;
+          deco.style.left = ((plankOverlay.x / 1144) * 100).toFixed(3) + "%";
+          deco.style.width = ((plankOverlay.w / 1144) * 100).toFixed(3) + "%";
+          rowEl.appendChild(deco);
+        }
         wrap.appendChild(rowEl);
         row.slots.forEach((s) => entries.push({ s, row, rowEl }));
         if (opts.editable) {
