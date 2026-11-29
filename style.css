@@ -9061,16 +9061,25 @@ dialog.daily-dialog {
   color: #8FC1EF;
 }
 
-/* Cozy Christmas achievements wear the event badge's colours: deep red
-   with a cream edge */
+/* Cozy Christmas achievements are red, like the event badge, outlined
+   like the others: a soft red on the dark themes, deep red on the light
+   Meadow and Desert */
+:root {
+  --christmas-red-text: #F28B82;
+}
+
+.biome-meadow,
+.biome-desert {
+  --christmas-red-text: #8B1A1A;
+}
+
 .achievement.is-event.is-christmas-2026 {
-  border-color: #F3EDE0;
-  background-color: #7F0000;
-  color: #F3EDE0;
+  border-color: var(--christmas-red-text);
+  color: var(--christmas-red-text);
 }
 
 .achievement.is-event.is-christmas-2026:focus-visible {
-  outline-color: #F3EDE0;
+  outline-color: var(--christmas-red-text);
 }
 
 /* (the info box is dark on every biome) */
