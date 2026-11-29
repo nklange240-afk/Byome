@@ -108,7 +108,7 @@ function calendarPanel(cal) {
     : cal.stamps + " of " + cal.total + " stamps. " + UI.calendarProgress(cal)));
   const names = (cal.prizes || []).filter((p) => p.item).map((p) => "stamp " + p.stamp + ": the " + p.item.name);
   panel.appendChild(el("p", "daily-calendar-note is-small",
-    "On each row, stamps 2, 4 and 6 give 15 Byome points and the 7th gives a prize" + (names.length ? " (" + names.join(", ") + ")" : "") + "."));
+    "On each row, stamps 2, 4 and 6 give 15 Byome points and the 7th gives a prize" + (names.length ? " (" + names.join(", ") + ")" : "") + ". Tap a \u2b50 or \ud83c\udf81 to see what it gives."));
   if (full) return panel;
   if (!cal.opened_today) {
     const go = el("a", "btn btn-solid event-calendar-go", "Open today's surprise");

@@ -5,8 +5,11 @@
 // this file only shows it.
 //
 // Loaded on the Community, Reviews, profile, shop and Events pages. Follows the
-// "Catchable leaves" accessibility setting: moving, a still button (also
-// used whenever motion is reduced), or off.
+// "Catchable items" accessibility setting: moving, a still button (also
+// used whenever motion is reduced), or off. And the "If I miss something
+// drifting" setting (a safety net):
+// one that drifts off uncaught is offered again as a button, or caught for
+// the member.
 (function () {
   const NEXT_KEY = "byome-drift-next"; // when this device may next ask, shared by every page and tab
   const FIRST_WAIT = [20, 90];         // seconds on a page before the first look
@@ -85,7 +88,7 @@
     setTimeout(() => t.remove(), 5000);
   }
 
-  async function caught(d, done) {
+  async function caught(d, done, label) {
     const res = await supabaseClient.rpc("drifter_catch", { p_id: d.id });
     done();
     if (res.error) { toast(res.error.message); return; }
@@ -94,12 +97,12 @@
       ? "Keep an eye out: " + r.left_today + " more to catch today."
       : "That's all for today. More will drift by tomorrow!";
     if (typeof UI === "undefined") {
-      toast("You caught a " + r.name + "! +" + r.points + " Byome points.");
+      toast((label || "You caught a " + r.name + "!") + " +" + r.points + " Byome points.");
       return;
     }
     // The same pop-up as an achievement
     if (r.item) {
-      UI.celebrate({ label: "You caught a " + r.name + "!", item: r.item, heading: r.item.name,
+      UI.celebrate({ label: label || "You caught a " + r.name + "!", item: r.item, heading: r.item.name,
                      text: (r.again ? "Another one for your collection! " : "A lucky find, and it's yours to keep. ") + more });
     } else {
       const art = el("div", "celebrate-art");
@@ -107,7 +110,7 @@
       pic.src = d.image;
       pic.alt = "";
       art.appendChild(pic);
-      UI.celebrate({ label: "You caught a " + r.name + "!", art, plain: true,
+      UI.celebrate({ label: label || "You caught a " + r.name + "!", art, plain: true,
                      heading: "+" + r.points + " Byome points", text: more });
     }
   }
@@ -134,10 +137,19 @@
       const turn = Math.sin(t * Math.PI * 3) * 35;
       frames.push({ transform: "translate(" + x.toFixed(2) + "vw, " + y.toFixed(2) + "vh) rotate(" + turn.toFixed(1) + "deg)" });
     }
-    const anim = btn.animate(frames, { duration: Math.min(CROSSING, d.seconds) * 1000, easing: "linear", fill: "forwards" });
+    const crossing = Math.min(CROSSING, d.seconds);
+    const anim = btn.animate(frames, { duration: crossing * 1000, easing: "linear", fill: "forwards" });
     let finished = false;
     function finish() { if (finished) return; finished = true; btn.remove(); showing = false; }
-    anim.onfinish = finish;
+    // Floated away uncaught: the "Safety net" setting can offer it again as
+    // a button, or catch it for them (there's still time left to catch it)
+    anim.onfinish = () => {
+      finish();
+      const safety = typeof A11Y !== "undefined" ? A11Y.get().safety : "off";
+      const left = d.seconds - crossing;
+      if (safety === "auto" && left > 3) caught(d, () => {}, "Your safety net caught a " + d.name + "!");
+      else if (safety === "button" && left > 8) showStill(d, art, "A " + d.name + " drifted away! Catch it anyway?", left - 5);
+    };
     btn.addEventListener("click", () => {
       anim.pause();
       btn.disabled = true;
@@ -147,21 +159,22 @@
   }
 
   // A still card instead, for reduced motion or anyone who'd rather
-  function showStill(d, art) {
+  // (message and seconds: when the safety net offers a missed one again)
+  function showStill(d, art, message, seconds) {
     showing = true;
     const card = el("div", "drifter-still");
     card.setAttribute("role", "status");
     const pic = el("img");
     pic.src = art.src;
     pic.alt = "";
-    const text = el("p", null, "A " + d.name + " drifted by!");
+    const text = el("p", null, message || "A " + d.name + " drifted by!");
     const btn = el("button", "btn btn-solid", "Catch it");
     btn.type = "button";
     card.append(pic, text, btn);
     document.body.appendChild(card);
     let finished = false;
     function finish() { if (finished) return; finished = true; card.remove(); showing = false; }
-    const gone = setTimeout(finish, Math.max(10, d.seconds - 10) * 1000);
+    const gone = setTimeout(finish, (seconds || Math.max(10, d.seconds - 10)) * 1000);
     btn.addEventListener("click", () => {
       clearTimeout(gone);
       btn.disabled = true;

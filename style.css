@@ -8234,8 +8234,9 @@ dialog.daily-dialog {
   font-size: 0.8rem;
 }
 
-.daily-stamp.is-treat::after { content: "\1F381"; }
-.daily-stamp.is-final::after { content: "\2B50"; }
+/* (a star for the points on stamps 2, 4 and 6; a present for the prize) */
+.daily-stamp.is-treat::after { content: "\2B50"; }
+.daily-stamp.is-final::after { content: "\1F381"; }
 
 /* A stamped window with the event's stamp drawing, and the prize in
    window 7 (faded until it's earned) */
@@ -8315,6 +8316,26 @@ dialog.daily-dialog {
     bottom: -6px;
     font-size: 0.65rem;
   }
+}
+
+/* The windows that give something can be hovered, focused or tapped */
+.daily-stamp.has-tip {
+  cursor: help;
+}
+
+.daily-stamp.has-tip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ...and this line says what */
+.daily-calendar-tip {
+  margin: 0.6rem 0 0;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.25);
+  font-size: 0.85rem;
+  line-height: 1.35;
 }
 
 .daily-calendar-note {
