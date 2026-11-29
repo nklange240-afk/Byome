@@ -124,5 +124,6 @@ from (values
   ('2027-01-06-cozy-christmas.sql',       exists (select 1 from col where t = 'achievements' and c = 'points_only')),
   ('2027-01-07-calendar-21.sql',          exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'calendar_prizes')),
   ('2027-01-08-poinsettia-shelf.sql',     exists (select 1 from public.biome_items where key = 'poinsettia-shelf')),
-  ('2027-01-09-string-lights.sql',        exists (select 1 from public.biome_items where key = 'string-lights'))
+  ('2027-01-09-string-lights.sql',        exists (select 1 from public.biome_items where key = 'string-lights')),
+  ('2027-01-10-cozy-knit-pot.sql',        exists (select 1 from public.biome_items where key = 'cozy-knit-medium'))
 ) as checks(file, ok);
