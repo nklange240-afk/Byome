@@ -799,7 +799,8 @@ const UI = (function () {
       const prize = n % 7 === 0 ? calendarPrize(cal, n) : null;
       const li = el("li", "daily-stamp" + (done ? " is-done" : "") + (n === today ? " is-today" : "")
         + ([2, 4, 6].indexOf(n % 7) !== -1 ? " is-treat" : "") + (n % 7 === 0 && !prize ? " is-final" : "") + (prize ? " has-prize" : ""));
-      li.setAttribute("aria-label", "Stamp " + n + (done ? ", collected" : "") + (prize ? ": the " + prize.name : n % 7 === 0 ? ": a prize" : ""));
+      li.dataset.stamp = String(n);
+      li.setAttribute("aria-label", "Stamp " + n + (done ? ", collected" : "") + (prize ? ": the " + prize.name : n % 7 === 0 ? ": a prize" : [2, 4, 6].indexOf(n % 7) !== -1 ? ": 15 Byome points" : ""));
       if (prize) {
         const pic = itemArt(prize, "daily-stamp-prize");
         pic.setAttribute("aria-hidden", "true");
@@ -818,6 +819,35 @@ const UI = (function () {
       days.appendChild(li);
     }
     box.appendChild(days);
+
+    // What a starred or present window gives: hover, focus or tap it, and
+    // a line under the calendar says (so nobody has to guess)
+    const tip = el("p", "daily-calendar-tip");
+    tip.setAttribute("aria-live", "polite");
+    tip.hidden = true;
+    box.appendChild(tip);
+    let pinned = null;
+    days.querySelectorAll(".is-treat, .is-final, .has-prize").forEach((li) => {
+      const n = Number(li.dataset.stamp);
+      const prize = n % 7 === 0 ? calendarPrize(cal, n) : null;
+      const done = n <= cal.stamps;
+      const text = n % 7 === 0
+        ? (prize ? "Stamp " + n + ": a prize, the " + prize.name + "." + (done ? " You've got it!" : "")
+          : "Stamp " + n + ": a prize! It's still being made: get here first and you'll get 75 Byome points now, and the prize as soon as it's ready.")
+        : "Stamp " + n + ": 15 Byome points." + (done ? " Collected!" : "");
+      li.tabIndex = 0;
+      li.classList.add("has-tip");
+      const showTip = () => { tip.textContent = text; tip.hidden = false; };
+      const hideTip = () => {
+        if (pinned) { tip.textContent = pinned; return; }
+        tip.hidden = true;
+      };
+      li.addEventListener("mouseenter", showTip);
+      li.addEventListener("focus", showTip);
+      li.addEventListener("mouseleave", hideTip);
+      li.addEventListener("blur", hideTip);
+      li.addEventListener("click", () => { pinned = pinned === text ? null : text; if (pinned) showTip(); else hideTip(); });
+    });
     return box;
   }
 
