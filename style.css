@@ -9061,6 +9061,23 @@ dialog.daily-dialog {
   color: #8FC1EF;
 }
 
+/* Cozy Christmas achievements wear the event badge's colours: deep red
+   with a cream edge */
+.achievement.is-event.is-christmas-2026 {
+  border-color: #F3EDE0;
+  background-color: #7F0000;
+  color: #F3EDE0;
+}
+
+.achievement.is-event.is-christmas-2026:focus-visible {
+  outline-color: #F3EDE0;
+}
+
+/* (the info box is dark on every biome) */
+.achievement-tip-event.is-christmas-2026 {
+  color: #F3B8B0;
+}
+
 /* =========================================================
    READ MORE: long posts and reviews show their first 8 lines
    ========================================================= */
