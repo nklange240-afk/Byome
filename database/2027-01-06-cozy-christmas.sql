@@ -20,7 +20,7 @@
 --   Spread Some Cheer   comments on 5 different posts by other members
 --                       (prize: the Cardinal)
 --   Secret Santa        a friend who joins during the event makes a post or
---                       writes a review
+--                       writes a review (100 Byome points, and no item)
 --   Advent Stamps       3 stamps on the event calendar (50 Byome points,
 --                       and no item: the calendar has its own prizes)
 --   Cozy Week (50)      any 4 of the 6 above
@@ -148,7 +148,7 @@ insert into public.achievements (key, name, description, how_to, reward_item, ev
   ('cc-secret-santa', 'Secret Santa',
    'Brought a friend to Byome, during Cozy Christmas 2026.',
    'Invite a friend who joins during the event. It counts once they''ve made a post or written a review.',
-   null, 'christmas-2026', 25, 54, 1, '2026-11-28 00:00 America/Chicago', null),
+   null, 'christmas-2026', 100, 54, 1, '2026-11-28 00:00 America/Chicago', null),
   ('cc-advent-stamps', 'Advent Stamps',
    'Collected 3 calendar stamps, during Cozy Christmas 2026.',
    'Open the daily surprise on 3 different days to collect 3 stamps on your calendar. Days don''t need to be in a row.',
@@ -162,7 +162,7 @@ on conflict (key) do update set
   event_key = excluded.event_key, event_points = excluded.event_points, sort_order = excluded.sort_order,
   week = excluded.week, drops_at = excluded.drops_at, bonus_need = excluded.bonus_need,
   reward_item = coalesce(public.achievements.reward_item, excluded.reward_item);
-update public.achievements set points_only = true, reward_item = null where key = 'cc-advent-stamps';
+update public.achievements set points_only = true, reward_item = null where key in ('cc-advent-stamps', 'cc-secret-santa');
 
 
 -- ---------- Earning them ----------
@@ -474,28 +474,32 @@ begin
   end loop;
 end $$;
 
--- Advent Stamps now pays 50 Byome points and no item (it was 25, with an
--- item to come): members who already did it get the achievement and the
--- other 25
+-- Challenges that now pay points instead of an item (Advent Stamps: 50,
+-- Secret Santa: 100; both paid 25 at first, with an item to come):
+-- members who already did one get the achievement and the rest of the
+-- points
 do $$
-declare r record; new_id uuid;
+declare r record; paid int; new_id uuid;
 begin
-  for r in select q.user_id from event_qualifications q
-           where q.achievement_key = 'cc-advent-stamps'
-             and exists (select 1 from point_ledger l where l.user_id = q.user_id and l.revoked_at is null
-                         and l.ref_id = md5('cc-advent-stamps')::uuid and l.biome_points = 25) loop
-    new_id := null;
-    insert into point_ledger (user_id, action, community_points, biome_points, ref_type, ref_id)
-    values (r.user_id, 'event_achievement', 0, 25, 'achievement', md5('cc-advent-stamps-extra')::uuid)
-    on conflict (user_id, action, ref_id) where revoked_at is null and ref_id is not null do nothing
-    returning id into new_id;
-    if new_id is not null then
-      perform create_notification(r.user_id, null, 'points', new_id,
-        'Advent Stamps now pays 50 Byome points instead of an item, so here are 25 more!', 'events.html');
+  for r in select q.user_id, a.key, a.name, a.event_points from event_qualifications q
+           join achievements a on a.key = q.achievement_key
+           where a.event_key = 'christmas-2026' and a.points_only loop
+    select coalesce(sum(l.biome_points), 0) into paid from point_ledger l
+    where l.user_id = r.user_id and l.revoked_at is null and l.action = 'event_achievement'
+      and l.ref_id in (md5(r.key)::uuid, md5(r.key || '-extra')::uuid);
+    if paid > 0 and paid < r.event_points then
+      new_id := null;
+      insert into point_ledger (user_id, action, community_points, biome_points, ref_type, ref_id)
+      values (r.user_id, 'event_achievement', 0, r.event_points - paid, 'achievement', md5(r.key || '-extra')::uuid)
+      on conflict (user_id, action, ref_id) where revoked_at is null and ref_id is not null do nothing
+      returning id into new_id;
+      if new_id is not null then
+        perform create_notification(r.user_id, null, 'points', new_id,
+          r.name || ' now pays ' || r.event_points || ' Byome points instead of an item, so here are '
+            || (r.event_points - paid) || ' more!', 'events.html');
+      end if;
     end if;
-  end loop;
-  for r in select user_id from event_qualifications where achievement_key = 'cc-advent-stamps' loop
-    perform grant_achievement(r.user_id, 'cc-advent-stamps');
+    perform grant_achievement(r.user_id, r.key);
   end loop;
 end $$;
 
