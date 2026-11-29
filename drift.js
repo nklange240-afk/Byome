@@ -5,8 +5,9 @@
 // this file only shows it.
 //
 // Loaded on the Community, Reviews, profile, shop and Events pages. Follows the
-// "Catchable leaves" accessibility setting: moving, a still button (also
-// used whenever motion is reduced), or off. And the "Safety net" setting:
+// "Catchable items" accessibility setting: moving, a still button (also
+// used whenever motion is reduced), or off. And the "If I miss something
+// drifting" setting (a safety net):
 // one that drifts off uncaught is offered again as a button, or caught for
 // the member.
 (function () {
