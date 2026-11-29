@@ -92,7 +92,7 @@ const BIOME = (function () {
   const PLANK = { image: "biome-assets/plank-wood.png", w: 1144, h: 86, floor: 0.21 };
   // A shelf skin's plank (same canvas as the plain one); skins without
   // their own plank yet use the plain wood
-  const PLANK_SKINS = { "painted-shelf": "biome-assets/plank-painted.png" };
+  const PLANK_SKINS = { "painted-shelf": "biome-assets/plank-painted.png", "poinsettia-shelf": "biome-assets/plank-poinsettia.png" };
   function layoutPlanks() {
     const w = OPENING.width;
     const plankH = (w * PLANK.h) / PLANK.w;
