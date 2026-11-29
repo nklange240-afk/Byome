@@ -974,7 +974,7 @@ async function showAchievements(profileId) {
     head.appendChild(el("strong", null, a.name));
     parts.push(head);
     if (a.event) {
-      const ev = el("p", "achievement-tip-event" + (isBeta(a.event) ? " is-beta" : ""));
+      const ev = el("p", "achievement-tip-event" + (isBeta(a.event) ? " is-beta" : "") + " is-" + a.event.key);
       if (a.event.badge_image) {
         const b = badgeFor(a.event, "achievement-tip-badge");
         b.addEventListener("error", () => b.remove());
@@ -1012,7 +1012,8 @@ async function showAchievements(profileId) {
     if (!row.achievement) return;
     const li = el("li");
     const event = row.achievement.event;
-    const chip = el("button", "achievement" + (event ? " is-event" : "") + (isBeta(event) ? " is-beta" : ""));
+    // (each event can have its own colours: "is-" + its key, in style.css)
+    const chip = el("button", "achievement" + (event ? " is-event is-" + event.key : "") + (isBeta(event) ? " is-beta" : ""));
     chip.type = "button";
     chip._row = row;
     if (row.achievement.event && row.achievement.event.badge_image) {

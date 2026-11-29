@@ -44,6 +44,11 @@ function achievementCard(a, ev, loggedIn) {
   const art = el("div", "event-reward");
   if (a.reward) {
     art.appendChild(UI.itemArt(a.reward, "event-reward-art"));
+  } else if (a.points_only) {
+    // (a challenge that pays Byome points, with no item)
+    const pts = el("span", "event-reward-points");
+    pts.append(el("strong", null, "+" + a.points), el("span", null, "points"));
+    art.appendChild(pts);
   } else {
     art.appendChild(el("span", "event-reward-soon", "Reward coming soon"));
   }

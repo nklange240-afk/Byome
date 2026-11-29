@@ -21,7 +21,8 @@
 --                       (prize: the Cardinal)
 --   Secret Santa        a friend who joins during the event makes a post or
 --                       writes a review
---   Advent Stamps       3 stamps on the event calendar
+--   Advent Stamps       3 stamps on the event calendar (50 Byome points,
+--                       and no item: the calendar has its own prizes)
 --   Cozy Week (50)      any 4 of the 6 above
 --
 --  THE CALENDAR. Opening the daily surprise adds a stamp (one a day; days
@@ -50,8 +51,8 @@ insert into public.events (key, name, tagline, starts_at, ends_at, grace_until, 
 values ('christmas-2026', 'Cozy Christmas',
         'Trim the tree, spread some cheer and stamp your calendar. New challenges every Saturday.',
         '2026-11-28 00:00 America/Chicago', '2027-01-04 23:59 America/Chicago', '2027-01-18 23:59 America/Chicago',
-        'biome-assets/pot-christmas-tree.png', 'tundra', true)
-on conflict (key) do update set calendar = true;
+        'biome-assets/event-christmas-2026.png', 'tundra', true)
+on conflict (key) do update set calendar = true, badge_image = excluded.badge_image;
 
 -- The review checkboxes each event shows (null: that box isn't shown)
 alter table public.events add column if not exists seasonal_label text;
@@ -66,6 +67,8 @@ where key = 'christmas-2026' and seasonal_label is null;
 alter table public.achievements add column if not exists week int;
 alter table public.achievements add column if not exists drops_at timestamptz;
 alter table public.achievements add column if not exists bonus_need int;
+-- A challenge that pays Byome points only (no item): it's earned outright
+alter table public.achievements add column if not exists points_only boolean not null default false;
 
 
 -- ---------- Decorations you unlock ----------
@@ -149,7 +152,7 @@ insert into public.achievements (key, name, description, how_to, reward_item, ev
   ('cc-advent-stamps', 'Advent Stamps',
    'Collected 3 calendar stamps, during Cozy Christmas 2026.',
    'Open the daily surprise on 3 different days to collect 3 stamps on your calendar. Days don''t need to be in a row.',
-   null, 'christmas-2026', 25, 55, 1, '2026-11-28 00:00 America/Chicago', null),
+   null, 'christmas-2026', 50, 55, 1, '2026-11-28 00:00 America/Chicago', null),
   ('cc-cozy-week-1', 'Cozy Week',
    'Completed 4 week 1 challenges, during Cozy Christmas 2026.',
    'Complete any 4 of this week''s 6 challenges.',
@@ -159,6 +162,7 @@ on conflict (key) do update set
   event_key = excluded.event_key, event_points = excluded.event_points, sort_order = excluded.sort_order,
   week = excluded.week, drops_at = excluded.drops_at, bonus_need = excluded.bonus_need,
   reward_item = coalesce(public.achievements.reward_item, excluded.reward_item);
+update public.achievements set points_only = true, reward_item = null where key = 'cc-advent-stamps';
 
 
 -- ---------- Earning them ----------
@@ -198,6 +202,13 @@ begin
 
   if a.reward_item is not null then
     perform event_try_grant(p_user, p_key);
+    if new_id is not null then
+      perform create_notification(p_user, null, 'points', new_id,
+        'You earned ' || coalesce(a.event_points, 0) || ' Byome points for "' || a.name || '"!', 'events.html');
+    end if;
+  elsif a.points_only then
+    -- (no item to wait for: it's earned now)
+    perform grant_achievement(p_user, p_key);
     if new_id is not null then
       perform create_notification(p_user, null, 'points', new_id,
         'You earned ' || coalesce(a.event_points, 0) || ' Byome points for "' || a.name || '"!', 'events.html');
@@ -390,7 +401,7 @@ begin
 
   select coalesce(jsonb_agg(jsonb_build_object(
     'key', a.key, 'name', a.name, 'how_to', a.how_to, 'points', a.event_points,
-    'week', a.week, 'drops_at', a.drops_at, 'bonus', a.bonus_need is not null,
+    'week', a.week, 'drops_at', a.drops_at, 'bonus', a.bonus_need is not null, 'points_only', a.points_only,
     'reward', case when i.key is not null then jsonb_build_object(
       'key', i.key, 'name', i.name, 'image', i.image, 'kind', i.kind, 'rarity', i.rarity, 'size', i.size, 'over_pot', i.over_pot) end,
     'earned', me is not null and exists (select 1 from user_achievements u where u.user_id = me and u.achievement_key = a.key),
@@ -460,6 +471,31 @@ begin
   end loop;
   for r in select r2.referred_id from referrals r2 where cc_during(r2.created_at) loop
     perform cc_check_secret_santa(r.referred_id);
+  end loop;
+end $$;
+
+-- Advent Stamps now pays 50 Byome points and no item (it was 25, with an
+-- item to come): members who already did it get the achievement and the
+-- other 25
+do $$
+declare r record; new_id uuid;
+begin
+  for r in select q.user_id from event_qualifications q
+           where q.achievement_key = 'cc-advent-stamps'
+             and exists (select 1 from point_ledger l where l.user_id = q.user_id and l.revoked_at is null
+                         and l.ref_id = md5('cc-advent-stamps')::uuid and l.biome_points = 25) loop
+    new_id := null;
+    insert into point_ledger (user_id, action, community_points, biome_points, ref_type, ref_id)
+    values (r.user_id, 'event_achievement', 0, 25, 'achievement', md5('cc-advent-stamps-extra')::uuid)
+    on conflict (user_id, action, ref_id) where revoked_at is null and ref_id is not null do nothing
+    returning id into new_id;
+    if new_id is not null then
+      perform create_notification(r.user_id, null, 'points', new_id,
+        'Advent Stamps now pays 50 Byome points instead of an item, so here are 25 more!', 'events.html');
+    end if;
+  end loop;
+  for r in select user_id from event_qualifications where achievement_key = 'cc-advent-stamps' loop
+    perform grant_achievement(r.user_id, 'cc-advent-stamps');
   end loop;
 end $$;
 
