@@ -107,8 +107,10 @@ const UI = (function () {
       note: "Calm hides the biome art and the drifting specks, keeping just the colors. Easier on busy minds, tired eyes and older phones." },
     { name: "font", legend: "Font", options: [["default", "Standard"], ["readable", "Easy-reading"]],
       note: "Easy-reading uses Atkinson Hyperlegible, a font designed so similar letters are easy to tell apart." },
-    { name: "catch", legend: "Catchable leaves", options: [["moving", "Drifting"], ["still", "As a button"], ["off", "Off"]],
-      note: "Now and then something drifts across the screen to catch for a prize. \u201cAs a button\u201d shows it in a corner instead, with time to catch it (this is also used when motion is reduced). \u201cOff\u201d hides it." },
+    { name: "catch", legend: "Catchable leaves", options: [["moving", "Drifting"], ["still", "Still, with a button"], ["off", "Off"]],
+      note: "Now and then a leaf drifts across the screen, and catching it gives a prize. Drifting: tap it as it floats by. Still, with a button: it waits in a corner instead of moving, with a \u201cCatch it\u201d button (also used when motion is reduced). Off: none appear." },
+    { name: "safety", legend: "If I miss a drifting leaf", options: [["off", "It's gone"], ["button", "Bring it back"], ["auto", "Catch it for me"]],
+      note: "A safety net while leaves are drifting: you can still try to catch each one as it floats by. Bring it back: if one floats off the screen before you catch it, it comes back in a corner with a \u201cCatch it\u201d button. Catch it for me: it's caught for you instead." },
   ];
 
   function openAccessibility() {
