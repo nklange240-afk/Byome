@@ -8234,8 +8234,9 @@ dialog.daily-dialog {
   font-size: 0.8rem;
 }
 
-.daily-stamp.is-treat::after { content: "\1F381"; }
-.daily-stamp.is-final::after { content: "\2B50"; }
+/* (a star for the points on stamps 2, 4 and 6; a present for the prize) */
+.daily-stamp.is-treat::after { content: "\2B50"; }
+.daily-stamp.is-final::after { content: "\1F381"; }
 
 /* A stamped window with the event's stamp drawing, and the prize in
    window 7 (faded until it's earned) */
