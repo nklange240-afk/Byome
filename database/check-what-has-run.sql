@@ -128,5 +128,6 @@ from (values
   ('2027-01-09-string-lights.sql',        exists (select 1 from public.biome_items where key = 'string-lights')),
   ('2027-01-10-cozy-knit-pot.sql',        exists (select 1 from public.biome_items where key in ('cozy-knit', 'cozy-knit-medium'))),
   ('2027-01-11-cozy-knit-small.sql',      exists (select 1 from public.biome_items where key = 'cozy-knit')
-                                          and not exists (select 1 from public.biome_items where key = 'cozy-knit-medium'))
+                                          and not exists (select 1 from public.biome_items where key = 'cozy-knit-medium')),
+  ('2027-01-12-honey-pot.sql',            exists (select 1 from public.biome_items where key = 'honey'))
 ) as checks(file, ok);
