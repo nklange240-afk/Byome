@@ -118,7 +118,7 @@ signupForm.addEventListener("submit", async (event) => {
   p1.textContent = "We sent a confirmation link to " + email + ". Open it to finish joining Byome.";
   const p2 = document.createElement("p");
   p2.className = "field-hint";
-  p2.textContent = "Can't find it? Check your spam or promotions folder. The email comes from no-reply@byome.xyz.";
+  p2.textContent = "Can't find it? Check your spam or promotions folder. The email comes from hello@byome.xyz.";
   done.append(sprout, h, p1, p2);
   card.replaceChildren(done);
 });
