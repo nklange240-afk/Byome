@@ -82,7 +82,9 @@ signupForm.addEventListener("submit", async (event) => {
     password: password,
     options: {
       // referral_code: the friend who invited them (database/2026-10-19-referrals.sql)
-      data: { username: username, confirmed_18_plus_at: new Date().toISOString(), referral_code: inputCode() || undefined },
+      // signup_from: where they came from, like an ad (database/2027-01-13-signup-source.sql)
+      data: { username: username, confirmed_18_plus_at: new Date().toISOString(), referral_code: inputCode() || undefined,
+              signup_from: typeof UI !== "undefined" && UI.signupFrom ? UI.signupFrom() : undefined },
     },
   });
 
