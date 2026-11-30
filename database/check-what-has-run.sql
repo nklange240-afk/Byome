@@ -121,11 +121,13 @@ from (values
   ('2027-01-03-christmas-tree.sql',       exists (select 1 from fn where name = 'claim_gifts')),
   ('2027-01-04-doorbuster-rules.sql',     exists (select 1 from fn where name = 'owned_once')),
   ('2027-01-05-threats.sql',              exists (select 1 from public.crisis_phrases where phrase = 'want to hurt somebody')),
-  ('2027-01-06-cozy-christmas.sql',       exists (select 1 from col where t = 'achievements' and c = 'points_only')),
+  ('2027-01-06-cozy-christmas.sql',       exists (select 1 from col where t = 'achievements' and c = 'points_only')
+                                          and exists (select 1 from public.achievements where key = 'cc-secret-santa' and points_only)),
   ('2027-01-07-calendar-21.sql',          exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'calendar_prizes')),
   ('2027-01-08-poinsettia-shelf.sql',     exists (select 1 from public.biome_items where key = 'poinsettia-shelf')),
   ('2027-01-09-string-lights.sql',        exists (select 1 from public.biome_items where key = 'string-lights')),
   ('2027-01-10-cozy-knit-pot.sql',        exists (select 1 from public.biome_items where key in ('cozy-knit', 'cozy-knit-medium'))),
   ('2027-01-11-cozy-knit-small.sql',      exists (select 1 from public.biome_items where key = 'cozy-knit')
-                                          and not exists (select 1 from public.biome_items where key = 'cozy-knit-medium'))
+                                          and not exists (select 1 from public.biome_items where key = 'cozy-knit-medium')),
+  ('2027-01-12-honey-pot.sql',            exists (select 1 from public.biome_items where key = 'honey'))
 ) as checks(file, ok);
