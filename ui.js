@@ -1725,6 +1725,25 @@ const UI = (function () {
     return note;
   }
 
+  // ---------- Where visitors came from ----------
+  // A link to Byome can say where it was shared: ?from=ig (or
+  // ?utm_source=ig). The first one is kept on this device for 30 days, and
+  // sign-up sends it along (database/2027-01-13-signup-source.sql).
+  const FROM_KEY = "byome-from";
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const from = (params.get("from") || params.get("utm_source") || "").toLowerCase().slice(0, 30);
+    const kept = JSON.parse(localStorage.getItem(FROM_KEY) || "null");
+    const fresh = kept && Date.now() - kept.at < 30 * 864e5;
+    if (/^[a-z0-9_-]+$/.test(from) && !fresh) localStorage.setItem(FROM_KEY, JSON.stringify({ from, at: Date.now() }));
+  } catch (e) { /* fine */ }
+  function signupFrom() {
+    try {
+      const kept = JSON.parse(localStorage.getItem(FROM_KEY) || "null");
+      return kept && Date.now() - kept.at < 30 * 864e5 ? kept.from : undefined;
+    } catch (e) { return undefined; }
+  }
+
   // ---------- Gifts for every member ----------
   // Something given to everyone (the Christmas tree): the first page a
   // member opens while it's on gives it to them, with a pop-up. Asked at
@@ -1746,5 +1765,5 @@ const UI = (function () {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(claimGifts, 800));
   else setTimeout(claimGifts, 800);
 
-  return { liveEvent, eventBanner, calendarCard, calendarProgress, heldNotice, heldForCrisis, crisisPostedText, CRISIS_WARNING, automodWatch, saleBanner, centralTime, starterChecklist, linkify, readMore, giftedTag, iconOrLabel, reviewIcons, openAccessibility, REMOVAL_REASONS, removalReasonLabel, friendlyDate, timeTag, emptyState, celebrate, checkAchievements, sparkles, itemArt, soilImage, sizeName, sizeBadge, setBiome, biomeSymbol, memberBadge, biomeSwatch, biomeLook, biomePreview, openBiomePreview, previewOnHover, previewButton, startModSession, refreshLimits, variationForm, LEVELS, levelInfo, levelBadge };
+  return { signupFrom, liveEvent, eventBanner, calendarCard, calendarProgress, heldNotice, heldForCrisis, crisisPostedText, CRISIS_WARNING, automodWatch, saleBanner, centralTime, starterChecklist, linkify, readMore, giftedTag, iconOrLabel, reviewIcons, openAccessibility, REMOVAL_REASONS, removalReasonLabel, friendlyDate, timeTag, emptyState, celebrate, checkAchievements, sparkles, itemArt, soilImage, sizeName, sizeBadge, setBiome, biomeSymbol, memberBadge, biomeSwatch, biomeLook, biomePreview, openBiomePreview, previewOnHover, previewButton, startModSession, refreshLimits, variationForm, LEVELS, levelInfo, levelBadge };
 })();
