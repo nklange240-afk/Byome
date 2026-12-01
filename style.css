@@ -2086,6 +2086,12 @@ select:focus-visible {
 }
 
 
+.share-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
 .share-dialog {
   max-height: 92vh;
   overflow-y: auto;
@@ -2122,9 +2128,10 @@ select:focus-visible {
 
 .share-dialog .share-preview {
   display: block;
-  width: 100%;
-  max-width: 320px;
+  width: auto;
+  max-width: min(100%, 320px);
   height: auto;
+  max-height: 52vh;
   margin: 0.5rem auto 0.75rem;
   border-radius: 12px;
 }
@@ -3011,61 +3018,73 @@ div.biome-slot:focus-visible,
   opacity: 0.75;
 }
 
-/* Tucked away by event */
-.achievement-group {
-  margin-top: 0.4rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.achievement-group-head {
+/* Tucked away by event: a pill for each, like the achievement chips, with
+   an arrow. The open one grows into a rounded box (a whole row wide) with
+   that event's achievements inside. */
+.achievement-folders {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.achievement-folder {
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  transition: border-radius 0.2s ease, background-color 0.2s ease;
+}
+
+.achievement-folder.is-open {
+  flex: 1 1 100%;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  padding-bottom: 0.65rem;
+}
+
+.achievement-folder-head {
+  display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.1rem;
-  cursor: pointer;
-  list-style: none;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.75rem;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
-  font-size: 0.92rem;
+  cursor: pointer;
 }
 
-.achievement-group-head::-webkit-details-marker {
-  display: none;
+.achievement-folder.is-open > .achievement-folder-head {
+  padding-top: 0.5rem;
+  padding-bottom: 0.15rem;
 }
 
-.achievement-group-head::after {
-  content: "";
-  width: 0.45em;
-  height: 0.45em;
-  margin-left: 0.15rem;
+.achievement-folder-head:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.achievement-folder-arrow {
+  width: 0.4em;
+  height: 0.4em;
+  margin: 0 0.1rem 0 0.15rem;
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-  opacity: 0.7;
+  transform: translateY(-0.1em) rotate(45deg);
+  transition: transform 0.15s ease;
 }
 
-.achievement-group[open] > .achievement-group-head::after {
-  transform: rotate(45deg);
+.achievement-folder.is-open .achievement-folder-arrow {
+  transform: translateY(0.1em) rotate(225deg);
 }
 
-.achievement-group-head .star-icon,
-.achievement-group-badge {
-  width: 1.3em;
-  height: 1.3em;
-  object-fit: contain;
-  fill: var(--gold);
-}
-
-.achievement-group-count {
-  min-width: 1.6em;
-  padding: 0 0.4em;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 0.78rem;
-  text-align: center;
-}
-
-.achievement-group .achievement-list {
-  margin: 0.1rem 0 0.7rem;
+.achievement-folder > .achievement-list {
+  margin: 0.4rem 0 0;
+  padding: 0 0.65rem;
 }
 
 .achievement-actions {
@@ -6985,7 +7004,8 @@ dialog.a11y-dialog {
   color: var(--event-text);
 }
 
-.achievement-group.is-event > .achievement-group-head {
+.achievement-folder.is-event {
+  border-color: var(--event-orange);
   color: var(--event-text);
 }
 
@@ -9242,7 +9262,8 @@ dialog.daily-dialog {
   color: var(--beta-blue-text);
 }
 
-.achievement-group.is-beta > .achievement-group-head {
+.achievement-folder.is-event.is-beta {
+  border-color: var(--beta-blue);
   color: var(--beta-blue-text);
 }
 
@@ -9268,7 +9289,8 @@ dialog.daily-dialog {
   color: var(--christmas-red-text);
 }
 
-.achievement-group.is-christmas-2026 > .achievement-group-head {
+.achievement-folder.is-event.is-christmas-2026 {
+  border-color: var(--christmas-red-text);
   color: var(--christmas-red-text);
 }
 
