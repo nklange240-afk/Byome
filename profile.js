@@ -897,7 +897,7 @@ async function showBiome(profileId, isMe, username, profile) {
   async function openShareStudio() {
     const biomes = Object.values(items).filter((it) => it.kind === "biome" && (it.starter || owned[it.key]) && UI.biomeLook(it.key))
       .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).map((b) => b.key);
-    const prefs = SHARE.readPrefs(SHARE_PREFS_KEY, { background: "biome:" + (document.body.dataset.biome || "forest"), title: "name", footer: "grow", stats: "on", code: "on" });
+    const prefs = SHARE.readPrefs(SHARE_PREFS_KEY, { shape: "post", background: "biome:" + (document.body.dataset.biome || "forest"), title: "name", footer: "grow", stats: "on", code: "on" });
     if (!SHARE.hasBackground(prefs.background, biomes)) prefs.background = biomes.length ? "biome:" + biomes[0] : "plain:green";
     // Your invite code: with it on, the link goes straight to sign-up with
     // the code filled in
@@ -950,10 +950,10 @@ async function showBiome(profileId, isMe, username, profile) {
   }
 
   async function drawShelfPicture(shelfNode, prefs, stats, inviteCode) {
-    const pic = await SHARE.paint(prefs.background);
+    const pic = await SHARE.paint(prefs.background, prefs.shape);
     const ctx = pic.ctx;
     // The words that are on: logo, title, stats, the line at the bottom
-    let y = SHARE.drawLogo(pic, 56) + 30;
+    let y = SHARE.drawLogo(pic, pic.top) + 30;
     ctx.fillStyle = pic.ink;
     const title = prefs.title === "name" ? username + "'s shelf" : prefs.title === "mine" ? "My Byome shelf" : "";
     if (title) {
@@ -1029,9 +1029,9 @@ async function showBetaBadge(profile) {
 }
 
 // Achievements earned, shown on every profile under the shelf:
-//   - tucked away by event, newest event first, then everyday
-//     achievements, each group opening with a tap
-// Every achievement (tile or chip) opens an info box (like the shelf's) on
+//   - tucked away by event, as pills (newest event first, then everyday
+//     achievements); tapping a pill shows that event's achievements
+// Every achievement chip opens an info box (like the shelf's) on
 // hover, tap or tab, saying how it was earned, when, and its reward.
 // On your own profile: "Share an achievement".
 async function showAchievements(profileId, isMe, username) {
@@ -1157,7 +1157,17 @@ async function showAchievements(profileId, isMe, username) {
       (x.event && y.event ? new Date(y.event.starts_at) - new Date(x.event.starts_at) : 0));
   }
 
-  const opened = {}; // which groups are open, kept as things redraw
+  let openKey = null; // the event whose achievements are showing
+
+  function listOf(rows) {
+    const ul = el("ul", "achievement-list");
+    rows.forEach((row) => {
+      const li = el("li");
+      li.appendChild(chipFor(row));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
 
   function render() {
     hide();
@@ -1167,33 +1177,49 @@ async function showAchievements(profileId, isMe, username) {
     parts.push(head);
 
     const all = groups();
-    const wrap = el("div", "achievement-groups");
-    all.forEach((g) => {
-      const key = g.event ? g.event.key : "everyday";
-      const details = el("details", "achievement-group" + eventClasses(g.event));
+    if (all.length === 1 || data.length <= 3) {
       // a member with only a few has nothing to tidy away
-      details.open = all.length === 1 || data.length <= 3 || Boolean(opened[key]);
-      details.addEventListener("toggle", () => { opened[key] = details.open; });
-      const summary = el("summary", "achievement-group-head");
-      if (g.event && g.event.badge_image) {
-        const b = badgeFor(g.event, "achievement-group-badge");
-        b.addEventListener("error", () => b.replaceWith(starIcon()));
-        summary.appendChild(b);
-      } else {
-        summary.appendChild(starIcon());
-      }
-      summary.appendChild(el("span", "achievement-group-name", g.event ? eventYear(g.event) : "Everyday achievements"));
-      summary.appendChild(el("span", "achievement-group-count", String(g.rows.length)));
-      const ul = el("ul", "achievement-list");
-      g.rows.forEach((row) => {
+      parts.push(listOf(data));
+    } else {
+      // A pill for each event (and the everyday ones); tapping one shows
+      // its achievements underneath
+      const pills = el("ul", "achievement-list achievement-folders");
+      let panel = null;
+      all.forEach((g) => {
+        const key = g.event ? g.event.key : "everyday";
+        const pill = el("button", "achievement-folder" + eventClasses(g.event));
+        pill.type = "button";
+        const open = openKey === key;
+        pill.setAttribute("aria-expanded", open ? "true" : "false");
+        if (g.event && g.event.badge_image) {
+          const b = badgeFor(g.event, "achievement-badge");
+          b.addEventListener("error", () => b.replaceWith(starIcon()));
+          pill.appendChild(b);
+        } else {
+          pill.appendChild(starIcon());
+        }
+        pill.appendChild(el("span", "achievement-name", g.event ? eventYear(g.event) : "Everyday achievements"));
+        pill.appendChild(el("span", "achievement-folder-arrow"));
+        pill.addEventListener("click", () => {
+          openKey = open ? null : key;
+          render();
+          const again = box.querySelector('.achievement-folder[data-key="' + key + '"]');
+          if (again) again.focus();
+        });
+        pill.dataset.key = key;
+        if (open) {
+          panel = el("div", "achievement-folder-panel" + eventClasses(g.event));
+          panel.id = "achievement-folder-panel";
+          pill.setAttribute("aria-controls", panel.id);
+          panel.appendChild(listOf(g.rows));
+        }
         const li = el("li");
-        li.appendChild(chipFor(row));
-        ul.appendChild(li);
+        li.appendChild(pill);
+        pills.appendChild(li);
       });
-      details.append(summary, ul);
-      wrap.appendChild(details);
-    });
-    parts.push(wrap);
+      parts.push(pills);
+      if (panel) parts.push(panel);
+    }
 
     // Your own: share one (share.js)
     if (isMe && data.some((row) => row.achievement_key)) {

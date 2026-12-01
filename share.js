@@ -100,7 +100,12 @@ const SHARE = (function () {
 
   // A blank picture with its background: a plain color, or a biome with its
   // hand-drawn art down both sides as on the site
-  async function paint(background) {
+  // shape: "post" (1080 x 1350, for the feed) or "story" (1080 x 1920, for
+  // Instagram and Facebook Stories). Stories keep the words clear of the
+  // top and bottom, where the app puts its own buttons.
+  async function paint(background, shape) {
+    const story = shape === "story";
+    const H = story ? 1920 : 1350;
     await fontsReady();
     const [kind, key] = (background || "plain:green").split(":");
     let stops, light, layers = [];
@@ -134,7 +139,7 @@ const SHARE = (function () {
     ctx.globalAlpha = 1;
     ctx.textAlign = "center";
     const ink = light ? "#24402F" : "#F3EDE0";
-    return { canvas, ctx, ink, light, logo, W, H };
+    return { canvas, ctx, ink, light, logo, W, H, story, top: story ? 250 : 56, pillY: story ? 1540 : 1200 };
   }
 
   // The logo at the top; returns where the next thing can go
@@ -234,11 +239,11 @@ const SHARE = (function () {
   // The bottom of the picture, from the bottom up: the line in its pill,
   // then your invite code. Returns how far up they reach.
   function drawBottom(pic, footer, code) {
-    const pillY = 1200;
-    const codeY = footer ? 1176 : 1290;
+    const pillY = pic.pillY;
+    const codeY = footer ? pillY - 24 : pillY + 90;
     if (code) drawInvite(pic, code, codeY);
     if (footer) drawPill(pic, footer, pillY);
-    return code ? codeY - 50 : footer ? pillY - 40 : 1300;
+    return code ? codeY - 50 : footer ? pillY - 40 : pillY + 100;
   }
 
   function footerText(value) {
@@ -281,7 +286,10 @@ const SHARE = (function () {
       redraw();
     }
 
-    options.groups.forEach((g) => {
+    // Every picture comes as a post or a story
+    if (!prefs.shape) prefs.shape = "post";
+    const groups = [{ name: "shape", legend: "Size", options: [["post", "Post"], ["story", "Story"]] }].concat(options.groups);
+    groups.forEach((g) => {
       const set = el("fieldset", "a11y-group");
       set.appendChild(el("legend", null, g.legend));
       if (g.select) {
@@ -332,6 +340,12 @@ const SHARE = (function () {
     close.type = "button";
     actions.append(shareNow, save, copy, close);
     dialog.appendChild(actions);
+    // Where it can go: phones share straight to the apps
+    const hint = el("p", "share-hint");
+    dialog.appendChild(hint);
+    const hintText = (canShare) => (canShare
+      ? "Share opens your phone's share menu: pick Instagram (Story or post), Facebook, Messages and more. For a Story, choose the Story size, and add your link with Instagram's link sticker."
+      : "To post straight to Instagram Stories, open Byome on your phone and tap Share there. Or download the picture and post it yourself.");
 
     let blob = null, picture = null;
     const asFile = (b) => new File([b], options.fileName, { type: "image/png" });
@@ -373,6 +387,7 @@ const SHARE = (function () {
         save.href = picture;
         status.hidden = true;
         shareNow.hidden = !canShareFiles(blob);
+        hint.textContent = hintText(!shareNow.hidden);
         save.className = shareNow.hidden ? "btn btn-solid" : "btn btn-ghost";
       } catch (e) {
         if (mine === drawing) status.textContent = "Sorry, the picture couldn't be made. Please try again.";
@@ -403,7 +418,7 @@ const SHARE = (function () {
       options.username ? Promise.resolve(options.username) : myUsername(),
     ]);
     const first = list.find((a) => a.key === options.chosen) || list[list.length - 1];
-    const saved = readPrefs(ACHIEVEMENT_PREFS_KEY, { name: "on", footer: "grow", code: "on" });
+    const saved = readPrefs(ACHIEVEMENT_PREFS_KEY, { shape: "post", name: "on", footer: "grow", code: "on" });
     const prefs = Object.assign({}, saved, { achievement: first.key });
     // The event's own color the first time; after that, what they chose
     if (!saved.background || !hasBackground(saved.background, biomeKeys)) {
@@ -427,7 +442,7 @@ const SHARE = (function () {
       ? window.location.origin + "/signup.html?ref=" + encodeURIComponent(code) + "&from=achievement"
       : window.location.origin + "/signup.html?from=achievement");
     // (only the choices worth keeping for next time are remembered)
-    const remember = () => savePrefs(ACHIEVEMENT_PREFS_KEY, { background: prefs.background, name: prefs.name, footer: prefs.footer, code: prefs.code });
+    const remember = () => savePrefs(ACHIEVEMENT_PREFS_KEY, { shape: prefs.shape, background: prefs.background, name: prefs.name, footer: prefs.footer, code: prefs.code });
 
     return studio({
       heading: "Share your achievement",
@@ -455,7 +470,7 @@ const SHARE = (function () {
   }
 
   async function drawAchievement(a, prefs, username, code) {
-    const pic = await paint(prefs.background);
+    const pic = await paint(prefs.background, prefs.shape);
     const ctx = pic.ctx;
     const event = a.event || null;
     const badge = event && event.badge_image ? await loadImage(art(event.badge_image)) : null;
@@ -468,7 +483,7 @@ const SHARE = (function () {
       await ready(itemNode);
     }
     try {
-      let y = drawLogo(pic, 56, 240) + 40;
+      let y = drawLogo(pic, pic.top, 240) + 40;
       const hasPrize = Boolean(itemNode) || Boolean(a.points);
 
       // The event's badge (big when there's no prize to show)
