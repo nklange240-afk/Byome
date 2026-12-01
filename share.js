@@ -542,20 +542,14 @@ const SHARE = (function () {
         const size = Math.min(380, bottom - top - 20);
         ctx.drawImage(badge, (W - size) / 2, top + (bottom - top - size) / 2, size, size);
       } else {
-        // No badge or prize: a honey-gold star, like the one on the chip
-        const r = Math.min(170, (bottom - top) / 2 - 20), cx = W / 2, cy = (top + bottom) / 2;
-        ctx.beginPath();
-        for (let k = 0; k < 10; k++) {
-          const rad = k % 2 ? r * 0.45 : r, ang = -Math.PI / 2 + k * Math.PI / 5;
-          ctx[k ? "lineTo" : "moveTo"](cx + rad * Math.cos(ang), cy + rad * Math.sin(ang));
-        }
-        ctx.closePath();
+        // No badge or prize: the sparkle star from the achievement chip
+        const size = Math.min(340, bottom - top - 40);
+        ctx.save();
+        ctx.translate((W - size) / 2, top + (bottom - top - size) / 2);
+        ctx.scale(size / 24, size / 24);
         ctx.fillStyle = "#E0A83E";
-        ctx.lineJoin = "round";
-        ctx.lineWidth = 18;
-        ctx.strokeStyle = "#E0A83E";
-        ctx.fill();
-        ctx.stroke();
+        ctx.fill(new Path2D("M12 2c.7 5.6 3.9 9.3 10 10-6.1.7-9.3 4.4-10 10-.7-5.6-3.9-9.3-10-10 6.1-.7 9.3-4.4 10-10z"));
+        ctx.restore();
       }
       return await toBlob(pic.canvas);
     } finally {

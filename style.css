@@ -2075,8 +2075,7 @@ select:focus-visible {
   animation: none !important;
 }
 
-/* Share an achievement: the drop-down of your achievements, and the button
-   under them on your profile */
+/* Share an achievement: the drop-down of your achievements */
 .share-dialog .share-select {
   width: 100%;
   margin-top: 0.3rem;
@@ -2086,9 +2085,6 @@ select:focus-visible {
   border-radius: 10px;
 }
 
-.achievement-share {
-  margin-top: 0.75rem;
-}
 
 .share-dialog {
   max-height: 92vh;
@@ -3008,6 +3004,187 @@ div.biome-slot:focus-visible,
   width: 1.15em;
   height: 1.15em;
   object-fit: contain;
+}
+
+.achievement-count {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+/* Featured: up to 3 tiles with the prize, the badge or the star */
+.achievement-featured {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 170px));
+  gap: 0.6rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.achievement-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.7rem 0.4rem 0.6rem;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.12);
+  color: var(--gold);
+  font-family: inherit;
+  text-align: center;
+  cursor: help;
+}
+
+.achievement-tile:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.achievement-tile-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 84px;
+  margin-bottom: 0.2rem;
+}
+
+.achievement-tile-art .event-reward-art {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.achievement-tile-art .event-reward-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.achievement-tile-art .event-reward-art.is-potted {
+  width: 48px;
+  height: 48px;
+}
+
+.achievement-tile-art .event-reward-art.is-companion,
+.achievement-tile-art .event-reward-art > img.is-companion {
+  width: 72px;
+  height: 72px;
+}
+
+.achievement-tile-badge {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.achievement-tile-art > .star-icon {
+  width: 52px;
+  height: 52px;
+  fill: currentColor;
+}
+
+.achievement-tile-name {
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.achievement-tile-event {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+/* The rest, tucked away by event */
+.achievement-group {
+  margin-top: 0.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.achievement-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.1rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.achievement-group-head::-webkit-details-marker {
+  display: none;
+}
+
+.achievement-group-head::after {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.15rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  opacity: 0.7;
+}
+
+.achievement-group[open] > .achievement-group-head::after {
+  transform: rotate(45deg);
+}
+
+.achievement-group-head .star-icon,
+.achievement-group-badge {
+  width: 1.3em;
+  height: 1.3em;
+  object-fit: contain;
+  fill: var(--gold);
+}
+
+.achievement-group-count {
+  min-width: 1.6em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.achievement-group .achievement-list {
+  margin: 0.1rem 0 0.7rem;
+}
+
+/* Choosing your featured ones */
+.achievement-choose-note {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 0.9rem;
+}
+
+.achievement.is-choosing {
+  cursor: pointer;
+}
+
+.achievement-list .achievement.is-choosing[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #2A2412;
+}
+
+.achievement-pick {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  background: #2A2412;
+  color: var(--gold);
+  font-size: 0.75rem;
+}
+
+.achievement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 /* The info box for an achievement (styled like the shelf's) */
@@ -6915,8 +7092,13 @@ dialog.a11y-dialog {
   border-color: var(--event-orange);
 }
 
-.achievement.is-event {
+.achievement.is-event,
+.achievement-tile.is-event {
   border-color: var(--event-orange);
+  color: var(--event-text);
+}
+
+.achievement-group.is-event > .achievement-group-head {
   color: var(--event-text);
 }
 
@@ -9168,8 +9350,13 @@ dialog.daily-dialog {
   --beta-blue-text: #1F4E8C;    /* deeper on the light Meadow */
 }
 
-.achievement.is-event.is-beta {
+.achievement.is-event.is-beta,
+.achievement-tile.is-event.is-beta {
   border-color: var(--beta-blue);
+  color: var(--beta-blue-text);
+}
+
+.achievement-group.is-beta > .achievement-group-head {
   color: var(--beta-blue-text);
 }
 
@@ -9190,8 +9377,13 @@ dialog.daily-dialog {
   --christmas-red-text: #8B1A1A;
 }
 
-.achievement.is-event.is-christmas-2026 {
+.achievement.is-event.is-christmas-2026,
+.achievement-tile.is-event.is-christmas-2026 {
   border-color: var(--christmas-red-text);
+  color: var(--christmas-red-text);
+}
+
+.achievement-group.is-christmas-2026 > .achievement-group-head {
   color: var(--christmas-red-text);
 }
 
