@@ -3011,7 +3011,7 @@ div.biome-slot:focus-visible,
   opacity: 0.75;
 }
 
-/* Featured: up to 3 tiles with the prize, the badge or the star */
+/* Featured: up to 3 tiles, each with its badge (the event's, or the star) */
 .achievement-featured {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 170px));
@@ -3047,29 +3047,6 @@ div.biome-slot:focus-visible,
   justify-content: center;
   height: 84px;
   margin-bottom: 0.2rem;
-}
-
-.achievement-tile-art .event-reward-art {
-  position: relative;
-  width: 64px;
-  height: 64px;
-}
-
-.achievement-tile-art .event-reward-art > img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.achievement-tile-art .event-reward-art.is-potted {
-  width: 48px;
-  height: 48px;
-}
-
-.achievement-tile-art .event-reward-art.is-companion,
-.achievement-tile-art .event-reward-art > img.is-companion {
-  width: 72px;
-  height: 72px;
 }
 
 .achievement-tile-badge {

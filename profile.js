@@ -1029,7 +1029,7 @@ async function showBetaBadge(profile) {
 }
 
 // Achievements earned, shown on every profile under the shelf:
-//   - up to 3 featured ones at the top, as tiles with their prize (the
+//   - up to 3 featured ones at the top, as tiles with their badge (the
 //     member picks them; until then, their newest 3)
 //   - the rest tucked away by event, newest event first, then everyday
 //     achievements, each group opening with a tap
@@ -1150,16 +1150,14 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
     return chip;
   }
 
-  // A featured achievement: its prize, or its event's badge, or the star
+  // A featured achievement: its badge (the event's, or the star)
   function tileFor(row) {
     const a = row.achievement;
     const tile = el("button", "achievement-tile" + eventClasses(a.event));
     tile.type = "button";
     tile._row = row;
     const art = el("span", "achievement-tile-art");
-    if (a.reward && a.reward.image) {
-      art.appendChild(UI.itemArt(a.reward, "event-reward-art"));
-    } else if (a.event && a.event.badge_image) {
+    if (a.event && a.event.badge_image) {
       const badge = badgeFor(a.event, "achievement-tile-badge");
       badge.addEventListener("error", () => badge.replaceWith(starIcon()));
       art.appendChild(badge);
