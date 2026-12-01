@@ -2075,6 +2075,40 @@ select:focus-visible {
   animation: none !important;
 }
 
+.share-dialog {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.share-dialog .a11y-group {
+  margin: 0.4rem 0 0;
+  text-align: left;
+}
+
+.share-dialog .a11y-choice span.share-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  min-height: 0;
+  padding: 0;
+  margin-right: 0.35em;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  vertical-align: -0.1em;
+}
+
+.share-dialog .a11y-choice span {
+  min-height: 0;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.88rem;
+}
+
+.share-status {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
 .share-dialog .share-preview {
   display: block;
   width: 100%;
