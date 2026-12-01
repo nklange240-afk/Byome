@@ -142,12 +142,26 @@ const SHARE = (function () {
     return { canvas, ctx, ink, light, logo, W, H, story, top: story ? 250 : 56, pillY: story ? 1540 : 1200 };
   }
 
-  // The logo at the top; returns where the next thing can go
+  // What Byome is, in a few words: under the logo on every picture, and
+  // in the message that goes with it
+  const TAGLINE = "The beauty community for honest reviews";
+  const ABOUT = "a beauty community for honest reviews";
+
+  // The logo at the top, with what Byome is underneath; returns where the
+  // next thing can go
   function drawLogo(pic, y, width) {
-    if (!pic.logo) return y;
-    const lw = width || 280, lh = lw * pic.logo.naturalHeight / pic.logo.naturalWidth;
-    pic.ctx.drawImage(pic.logo, (W - lw) / 2, y, lw, lh);
-    return y + lh;
+    const ctx = pic.ctx;
+    if (pic.logo) {
+      const lw = width || 280, lh = lw * pic.logo.naturalHeight / pic.logo.naturalWidth;
+      ctx.drawImage(pic.logo, (W - lw) / 2, y, lw, lh);
+      y += lh;
+    }
+    ctx.fillStyle = pic.ink;
+    ctx.font = font(500, 28);
+    ctx.globalAlpha = 0.85;
+    ctx.fillText(TAGLINE, W / 2, y + 40);
+    ctx.globalAlpha = 1;
+    return y + 54;
   }
 
   function font(weight, size, serif) {
@@ -456,9 +470,9 @@ const SHARE = (function () {
       url: url,
       text: (p, link) => {
         const a = current();
-        return "I earned \"" + a.name + "\" on Byome!" + (p.code === "on" && code
-          ? " Come grow a shelf with me and use my invite code " + code + ": " + link
-          : " Come grow a shelf with me: " + link);
+        return "I earned \"" + a.name + "\" on Byome, " + ABOUT + "!" + (p.code === "on" && code
+          ? " Come join me and use my invite code " + code + ": " + link
+          : " Come join me: " + link);
       },
     });
   }
@@ -574,6 +588,6 @@ const SHARE = (function () {
     }
   }
 
-  return { W, H, PLAINS, readPrefs, savePrefs, inviteCode, myBiomes, backgroundChoices, hasBackground, loadImage, paint, drawLogo,
+  return { W, H, TAGLINE, ABOUT, PLAINS, readPrefs, savePrefs, inviteCode, myBiomes, backgroundChoices, hasBackground, loadImage, paint, drawLogo,
     font, wrap, ready, drawNode, drawInvite, drawPill, drawBottom, footerText, toBlob, stage, studio, achievement };
 })();

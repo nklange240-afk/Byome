@@ -930,8 +930,8 @@ async function showBiome(profileId, isMe, username, profile) {
         ? window.location.origin + "/signup.html?ref=" + encodeURIComponent(inviteCode) + "&from=shelf"
         : window.location.origin + "/profile.html?user=" + encodeURIComponent(username) + "&from=shelf"),
       text: (p, url) => (codeOn()
-        ? "Come grow a shelf with me on Byome! Use my invite code " + inviteCode + ": " + url
-        : "Come see my shelf on Byome! " + url),
+        ? "Come grow a shelf with me on Byome, " + SHARE.ABOUT + "! Use my invite code " + inviteCode + ": " + url
+        : "Come see my shelf on Byome, " + SHARE.ABOUT + "! " + url),
       onClose: () => stage.remove(),
     });
   }
