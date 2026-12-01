@@ -2049,6 +2049,98 @@ select:focus-visible {
   gap: 1rem;
 }
 
+/* Share my shelf: the shelf drawn off-screen at a fixed size, one column */
+.shelf-share-render {
+  position: fixed;
+  left: -12000px;
+  top: 0;
+  width: 900px;
+  pointer-events: none;
+}
+
+.shelf-share-render .biome-shelf,
+.shelf-share-render .biome-shelf.is-open {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  grid-template-columns: 1fr !important;
+}
+
+.shelf-share-render .biome-plank-row {
+  grid-column: 1 !important;
+}
+
+.shelf-share-render .biome-companion,
+.shelf-share-render .biome-plant {
+  animation: none !important;
+}
+
+/* Share an achievement: the drop-down of your achievements */
+.share-dialog .share-select {
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-size: 0.95rem;
+  border-radius: 10px;
+}
+
+
+.share-dialog {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.share-dialog .a11y-group {
+  margin: 0.4rem 0 0;
+  text-align: left;
+}
+
+.share-dialog .a11y-choice span.share-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  min-height: 0;
+  padding: 0;
+  margin-right: 0.35em;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  vertical-align: -0.1em;
+}
+
+.share-dialog .a11y-choice span {
+  min-height: 0;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.88rem;
+}
+
+.share-status {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.share-dialog .share-preview {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0.5rem auto 0.75rem;
+  border-radius: 12px;
+}
+
+.biome-head {
+  flex-wrap: wrap;
+}
+
+.biome-head .btn-ghost {
+  margin-left: auto;
+}
+
+.biome-head .btn-ghost + .btn {
+  margin-left: 0;
+}
+
 .biome-head .section-title {
   margin: 0;
 }
@@ -2912,6 +3004,75 @@ div.biome-slot:focus-visible,
   width: 1.15em;
   height: 1.15em;
   object-fit: contain;
+}
+
+.achievement-count {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+/* Tucked away by event */
+.achievement-group {
+  margin-top: 0.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.achievement-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.1rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.achievement-group-head::-webkit-details-marker {
+  display: none;
+}
+
+.achievement-group-head::after {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.15rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  opacity: 0.7;
+}
+
+.achievement-group[open] > .achievement-group-head::after {
+  transform: rotate(45deg);
+}
+
+.achievement-group-head .star-icon,
+.achievement-group-badge {
+  width: 1.3em;
+  height: 1.3em;
+  object-fit: contain;
+  fill: var(--gold);
+}
+
+.achievement-group-count {
+  min-width: 1.6em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.achievement-group .achievement-list {
+  margin: 0.1rem 0 0.7rem;
+}
+
+.achievement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 /* The info box for an achievement (styled like the shelf's) */
@@ -6824,6 +6985,10 @@ dialog.a11y-dialog {
   color: var(--event-text);
 }
 
+.achievement-group.is-event > .achievement-group-head {
+  color: var(--event-text);
+}
+
 .achievement.is-event:focus-visible {
   outline-color: var(--event-orange);
 }
@@ -9077,6 +9242,10 @@ dialog.daily-dialog {
   color: var(--beta-blue-text);
 }
 
+.achievement-group.is-beta > .achievement-group-head {
+  color: var(--beta-blue-text);
+}
+
 /* (the info box is dark on every biome) */
 .achievement-tip-event.is-beta {
   color: #8FC1EF;
@@ -9096,6 +9265,10 @@ dialog.daily-dialog {
 
 .achievement.is-event.is-christmas-2026 {
   border-color: var(--christmas-red-text);
+  color: var(--christmas-red-text);
+}
+
+.achievement-group.is-christmas-2026 > .achievement-group-head {
   color: var(--christmas-red-text);
 }
 

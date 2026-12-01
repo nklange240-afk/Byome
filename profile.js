@@ -452,7 +452,7 @@ function slotsByNumber(rows) {
   return placed;
 }
 
-async function showBiome(profileId, isMe) {
+async function showBiome(profileId, isMe, username, profile) {
   const section = document.getElementById("biome-section");
   const shelfEl = document.getElementById("biome-shelf");
   const hintEl = document.getElementById("biome-hint");
@@ -872,7 +872,109 @@ async function showBiome(profileId, isMe) {
     editorEl.hidden = !editing;
     if (editing) renderEditor();
     arrangeBtn.textContent = editing ? "Done" : "Edit my shelf";
+    shareBtn.hidden = !isMe || editing || empty;
     renderWaiting();
+  }
+
+  // ---------- Share my shelf ----------
+  // A picture of your shelf to post anywhere (1080 x 1350, the shape
+  // Instagram likes). "Share my shelf" opens a little studio: a live preview
+  // and choices for the background (plain colors, or a biome you own, drawn
+  // with its art), the title, the line at the bottom and your stats. Then
+  // share it (phones), download it, or copy your link. The link counts
+  // sign-ups (?from=shelf, database/2027-01-13-signup-source.sql).
+  const shareBtn = el("button", "btn btn-ghost", "Share my shelf");
+  shareBtn.type = "button";
+  shareBtn.hidden = true;
+  arrangeBtn.before(shareBtn);
+  shareBtn.addEventListener("click", () => {
+    shareBtn.disabled = true;
+    openShareStudio().finally(() => { shareBtn.disabled = false; });
+  });
+
+  const SHARE_PREFS_KEY = "byome-share-picture";
+
+  async function openShareStudio() {
+    const biomes = Object.values(items).filter((it) => it.kind === "biome" && (it.starter || owned[it.key]) && UI.biomeLook(it.key))
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).map((b) => b.key);
+    const prefs = SHARE.readPrefs(SHARE_PREFS_KEY, { background: "biome:" + (document.body.dataset.biome || "forest"), title: "name", footer: "grow", stats: "on", code: "on" });
+    if (!SHARE.hasBackground(prefs.background, biomes)) prefs.background = biomes.length ? "biome:" + biomes[0] : "plain:green";
+    // Your invite code: with it on, the link goes straight to sign-up with
+    // the code filled in
+    const [inviteCode, stats] = await Promise.all([SHARE.inviteCode(), shareStats()]);
+    const codeOn = () => prefs.code === "on" && inviteCode;
+
+    // The shelf, built once off-screen at a fixed size in your chosen style
+    const shelfNode = BIOME.build(items, shelfKey, placed, { overlay: overlayKey, open: shelfStyle === "open" });
+    const stage = SHARE.stage(shelfNode);
+    await SHARE.ready(shelfNode);
+
+    const groups = [
+      { name: "background", legend: "Background", options: SHARE.backgroundChoices(biomes) },
+      { name: "title", legend: "Title", options: [["name", username + "'s shelf"], ["mine", "My Byome shelf"], ["none", "No title"]] },
+      { name: "stats", legend: "Your stats", options: [["on", "Show"], ["off", "Hide"]] },
+      { name: "footer", legend: "Bottom line", options: [["grow", "Grow your own shelf"], ["join", "Join me on Byome"], ["none", "None"]] },
+    ];
+    if (inviteCode) groups.push({ name: "code", legend: "Your invite code (" + inviteCode + ")", options: [["on", "Show"], ["off", "Hide"]] });
+
+    SHARE.studio({
+      heading: "Share your shelf",
+      alt: "A picture of your Byome shelf",
+      fileName: "my-byome-shelf.png",
+      title: "My Byome shelf",
+      prefs: prefs,
+      prefsKey: SHARE_PREFS_KEY,
+      groups: groups,
+      draw: (p) => drawShelfPicture(shelfNode, p, stats, codeOn() ? inviteCode : null),
+      url: () => (codeOn()
+        ? window.location.origin + "/signup.html?ref=" + encodeURIComponent(inviteCode) + "&from=shelf"
+        : window.location.origin + "/profile.html?user=" + encodeURIComponent(username) + "&from=shelf"),
+      text: (p, url) => (codeOn()
+        ? "Come grow a shelf with me on Byome! Use my invite code " + inviteCode + ": " + url
+        : "Come see my shelf on Byome! " + url),
+      onClose: () => stage.remove(),
+    });
+  }
+
+  // Your numbers for the picture: reviews, posts, level, member since
+  async function shareStats() {
+    const count = (table) => supabaseClient.from(table).select("id", { count: "exact", head: true }).eq("user_id", profileId).is("held_at", null)
+      .then((res) => (res.error ? null : res.count), () => null);
+    const [reviews, posts] = await Promise.all([count("reviews"), count("posts")]);
+    const parts = [];
+    if (reviews !== null) parts.push(reviews + (reviews === 1 ? " review" : " reviews"));
+    if (posts !== null) parts.push(posts + (posts === 1 ? " post" : " posts"));
+    if (profile && profile.level) parts.push(UI.levelInfo(profile.level).name);
+    if (profile && profile.created_at) parts.push("since " + new Date(profile.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" }));
+    return parts.join("  ·  ");
+  }
+
+  async function drawShelfPicture(shelfNode, prefs, stats, inviteCode) {
+    const pic = await SHARE.paint(prefs.background);
+    const ctx = pic.ctx;
+    // The words that are on: logo, title, stats, the line at the bottom
+    let y = SHARE.drawLogo(pic, 56) + 30;
+    ctx.fillStyle = pic.ink;
+    const title = prefs.title === "name" ? username + "'s shelf" : prefs.title === "mine" ? "My Byome shelf" : "";
+    if (title) {
+      ctx.font = SHARE.font(600, 62, true);
+      let t = title;
+      while (ctx.measureText(t).width > SHARE.W - 120 && t.length > 4) t = t.slice(0, -2);
+      ctx.fillText(t, SHARE.W / 2, y + 52);
+      y += 80;
+    }
+    if (prefs.stats === "on" && stats) {
+      ctx.font = SHARE.font(500, 30);
+      ctx.globalAlpha = 0.9;
+      ctx.fillText(stats, SHARE.W / 2, y + 34);
+      ctx.globalAlpha = 1;
+      y += 52;
+    }
+    const bottom = SHARE.drawBottom(pic, SHARE.footerText(prefs.footer), inviteCode);
+    // The shelf in the space between
+    const top = y + 24;
+    SHARE.drawNode(pic, shelfNode, { x: 70, y: top, w: SHARE.W - 140, h: bottom - top });
+    return await SHARE.toBlob(pic.canvas);
   }
 
   if (editing) markShelfStep();
@@ -926,31 +1028,27 @@ async function showBetaBadge(profile) {
   document.querySelector(".profile-meta").before(row);
 }
 
-// Achievements earned, shown on every profile under the shelf
-// Achievements: a chip each. Hovering, tapping or tabbing to one opens an
-// info box (like the shelf's) saying how it was earned, when, and its
-// reward. Event achievements carry their event's badge.
-async function showAchievements(profileId) {
+// Achievements earned, shown on every profile under the shelf:
+//   - tucked away by event, newest event first, then everyday
+//     achievements, each group opening with a tap
+// Every achievement (tile or chip) opens an info box (like the shelf's) on
+// hover, tap or tab, saying how it was earned, when, and its reward.
+// On your own profile: "Share an achievement".
+async function showAchievements(profileId, isMe, username) {
   const box = document.getElementById("achievements");
   const load = (columns) => supabaseClient.from("user_achievements").select(columns)
     .eq("user_id", profileId).order("earned_at", { ascending: true });
-  // (events come from database/2026-10-29-events-halloween.sql)
-  let { data, error } = await load("earned_at, achievement:achievements!achievement_key(name, description, sort_order, " +
-    "reward:biome_items!reward_item(name, rarity), event:events!event_key(key, name, starts_at, badge_image))");
-  if (error) ({ data, error } = await load("earned_at, achievement:achievements!achievement_key(name, description, sort_order, reward:biome_items!reward_item(name, rarity))"));
+  // (events come from database/2026-10-29-events-halloween.sql; the prize's
+  // picture and the points are for the tiles and for sharing)
+  let { data, error } = await load("achievement_key, earned_at, achievement:achievements!achievement_key(name, description, sort_order, event_points, " +
+    "reward:biome_items!reward_item(key, kind, name, image, rarity, over_pot), event:events!event_key(key, name, starts_at, badge_image))");
+  if (error) ({ data, error } = await load("achievement_key, earned_at, achievement:achievements!achievement_key(name, description, sort_order, " +
+    "reward:biome_items!reward_item(name, rarity), event:events!event_key(key, name, starts_at, badge_image))"));
+  if (error) ({ data, error } = await load("achievement_key, earned_at, achievement:achievements!achievement_key(name, description, sort_order, reward:biome_items!reward_item(name, rarity))"));
   // (achievements you can't see, like another tester's beta ones, come back empty)
   if (!error) data = data.filter((row) => row.achievement);
   if (error || !data.length) return;
 
-  box.innerHTML = "";
-  box.classList.add("has-achievement-tips");
-  box.appendChild(el("h3", "points-subtitle", "Achievements"));
-  const list = el("ul", "achievement-list");
-  const tip = el("div", "biome-tip achievement-tip");
-  tip.id = "achievement-tip";
-  tip.setAttribute("role", "tooltip");
-  tip.hidden = true;
-  let current = null;
 
   // Beta testing achievements are blue rather than event orange
   // (database/2026-12-08-beta-event.sql)
@@ -966,6 +1064,22 @@ async function showAchievements(profileId) {
     return img;
   }
 
+  // (each event can have its own colours: "is-" + its key, in style.css)
+  function eventClasses(event) {
+    return (event ? " is-event is-" + event.key : "") + (isBeta(event) ? " is-beta" : "");
+  }
+
+  function eventYear(event) {
+    return event.name + " " + new Date(event.starts_at).getFullYear();
+  }
+
+  // ---------- The info box ----------
+  const tip = el("div", "biome-tip achievement-tip");
+  tip.id = "achievement-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  let current = null;
+
   function show(chip) {
     const row = chip._row;
     const a = row.achievement;
@@ -980,7 +1094,7 @@ async function showAchievements(profileId) {
         b.addEventListener("error", () => b.remove());
         ev.appendChild(b);
       }
-      ev.appendChild(document.createTextNode(a.event.name + " " + new Date(a.event.starts_at).getFullYear() + " event"));
+      ev.appendChild(document.createTextNode(eventYear(a.event) + " event"));
       parts.push(ev);
     }
     if (a.description) parts.push(el("p", "biome-tip-text", a.description));
@@ -1008,16 +1122,14 @@ async function showAchievements(profileId) {
     tip.hidden = true;
   }
 
-  data.forEach((row) => {
-    if (!row.achievement) return;
-    const li = el("li");
+  // ---------- Chips ----------
+  function chipFor(row) {
     const event = row.achievement.event;
-    // (each event can have its own colours: "is-" + its key, in style.css)
-    const chip = el("button", "achievement" + (event ? " is-event is-" + event.key : "") + (isBeta(event) ? " is-beta" : ""));
+    const chip = el("button", "achievement" + eventClasses(event));
     chip.type = "button";
     chip._row = row;
-    if (row.achievement.event && row.achievement.event.badge_image) {
-      const badge = badgeFor(row.achievement.event, "achievement-badge");
+    if (event && event.badge_image) {
+      const badge = badgeFor(event, "achievement-badge");
       // until the badge art is in, event achievements keep the star
       badge.addEventListener("error", () => badge.replaceWith(starIcon()));
       chip.appendChild(badge);
@@ -1025,36 +1137,117 @@ async function showAchievements(profileId) {
       chip.appendChild(starIcon());
     }
     chip.appendChild(el("span", "achievement-name", row.achievement.name));
-    li.appendChild(chip);
-    list.appendChild(li);
-  });
+    return chip;
+  }
 
+  // Groups: each event (newest first), then the everyday ones
+  function groups() {
+    const byKey = {};
+    const list = [];
+    data.forEach((row) => {
+      const event = row.achievement.event;
+      const key = event ? event.key : "";
+      if (!byKey[key]) {
+        byKey[key] = { event: event || null, rows: [] };
+        list.push(byKey[key]);
+      }
+      byKey[key].rows.push(row);
+    });
+    return list.sort((x, y) => (!x.event) - (!y.event) ||
+      (x.event && y.event ? new Date(y.event.starts_at) - new Date(x.event.starts_at) : 0));
+  }
+
+  const opened = {}; // which groups are open, kept as things redraw
+
+  function render() {
+    hide();
+    const parts = [];
+    const head = el("h3", "points-subtitle", "Achievements");
+    head.appendChild(el("span", "achievement-count", " (" + data.length + ")"));
+    parts.push(head);
+
+    const all = groups();
+    const wrap = el("div", "achievement-groups");
+    all.forEach((g) => {
+      const key = g.event ? g.event.key : "everyday";
+      const details = el("details", "achievement-group" + eventClasses(g.event));
+      // a member with only a few has nothing to tidy away
+      details.open = all.length === 1 || data.length <= 3 || Boolean(opened[key]);
+      details.addEventListener("toggle", () => { opened[key] = details.open; });
+      const summary = el("summary", "achievement-group-head");
+      if (g.event && g.event.badge_image) {
+        const b = badgeFor(g.event, "achievement-group-badge");
+        b.addEventListener("error", () => b.replaceWith(starIcon()));
+        summary.appendChild(b);
+      } else {
+        summary.appendChild(starIcon());
+      }
+      summary.appendChild(el("span", "achievement-group-name", g.event ? eventYear(g.event) : "Everyday achievements"));
+      summary.appendChild(el("span", "achievement-group-count", String(g.rows.length)));
+      const ul = el("ul", "achievement-list");
+      g.rows.forEach((row) => {
+        const li = el("li");
+        li.appendChild(chipFor(row));
+        ul.appendChild(li);
+      });
+      details.append(summary, ul);
+      wrap.appendChild(details);
+    });
+    parts.push(wrap);
+
+    // Your own: share one (share.js)
+    if (isMe && data.some((row) => row.achievement_key)) {
+      const actions = el("div", "achievement-actions");
+      const share = el("button", "btn btn-ghost", "Share an achievement");
+      share.type = "button";
+      share.addEventListener("click", () => UI.shareAchievement({
+        username: username,
+        achievements: data.filter((row) => row.achievement_key).map((row) => {
+          const a = row.achievement;
+          return { key: row.achievement_key, name: a.name, description: a.description, earned_at: row.earned_at,
+            event: a.event || null, item: a.reward && a.reward.image ? a.reward : null, points: a.event_points || 0 };
+        }),
+      }, share));
+      actions.appendChild(share);
+      parts.push(actions);
+    }
+    parts.push(tip);
+    box.replaceChildren(...parts);
+  }
+
+  // ---------- Hover, tap and keyboard ----------
+  const TARGETS = ".achievement";
   let lastPointer = "mouse";
   let pressing = false; // a tap also focuses the chip; let the tap decide
-  list.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; pressing = true; });
-  list.addEventListener("pointerover", (e) => {
+  box.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; pressing = true; });
+  box.addEventListener("pointerover", (e) => {
     if (e.pointerType !== "mouse") return;
-    const chip = e.target.closest(".achievement");
+    const chip = e.target.closest(TARGETS);
     if (chip && chip !== current) show(chip);
   });
-  list.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
-  list.addEventListener("click", (e) => {
+  box.addEventListener("pointerout", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const chip = e.target.closest(TARGETS);
+    if (chip && !chip.contains(e.relatedTarget)) hide();
+  });
+  box.addEventListener("click", (e) => {
     pressing = false;
-    const chip = e.target.closest(".achievement");
+    const chip = e.target.closest(TARGETS);
     if (!chip) return;
     if (lastPointer === "mouse" && chip === current) return;
     if (chip === current && lastPointer !== "mouse") hide(); else show(chip);
   });
-  list.addEventListener("focusin", (e) => {
+  box.addEventListener("focusin", (e) => {
     if (pressing) return;
-    const chip = e.target.closest(".achievement");
+    const chip = e.target.closest(TARGETS);
     if (chip) show(chip);
   });
-  list.addEventListener("focusout", (e) => { if (!list.contains(e.relatedTarget)) hide(); });
-  list.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
-  document.addEventListener("click", (e) => { if (current && !list.contains(e.target)) hide(); });
+  box.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget)) hide(); });
+  box.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  document.addEventListener("click", (e) => { if (current && !box.contains(e.target)) hide(); });
 
-  box.append(list, tip);
+  box.classList.add("has-achievement-tips");
+  render();
   box.hidden = false;
 }
 
@@ -1132,8 +1325,8 @@ async function showAchievements(profileId) {
   showHelpful(profile, isMe);
   showLevel(profile, isMe, me);
   if (isMe) showPoints(profile.id, profile.is_moderator);
-  showBiome(profile.id, isMe);
-  showAchievements(profile.id);
+  showBiome(profile.id, isMe, profile.username, profile);
+  showAchievements(profile.id, profile.id === me, profile.username);
   // Your own profile: the starter checklist, just above your achievements
   if (isMe) {
     UI.starterChecklist((card) => {

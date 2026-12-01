@@ -461,6 +461,13 @@ const UI = (function () {
       see.href = "profile.html";
       actions.appendChild(see);
     }
+    if (options.share) {
+      // A picture of it to post anywhere (share.js)
+      const share = el("button", "btn btn-ghost", "Share");
+      share.type = "button";
+      share.addEventListener("click", () => shareAchievement(options.share, share));
+      actions.appendChild(share);
+    }
     const ok = el("button", "btn btn-solid", options.notice ? "Got it" : "Lovely!");
     ok.type = "button";
     ok.addEventListener("click", () => dialog.close());
@@ -521,10 +528,10 @@ const UI = (function () {
     const base = "achievement_key, earned_at, achievements!achievement_key(name, description, biome_items!reward_item(key, kind, name, image, rarity, over_pot)";
     // (event achievements come from database/2026-10-29-events-halloween.sql)
     let onAccount = true;
-    let { data: rows, error } = await load(base + ", event_points, events!event_key(name))", true);
+    let { data: rows, error } = await load(base + ", event_points, events!event_key(key, name, badge_image))", true);
     if (error) {
       onAccount = false;
-      ({ data: rows, error } = await load(base + ", event_points, events!event_key(name))", false));
+      ({ data: rows, error } = await load(base + ", event_points, events!event_key(key, name, badge_image))", false));
     }
     if (error) ({ data: rows, error } = await load(base + ")", false));
     if (error || !rows || !rows.length) return;
@@ -561,8 +568,42 @@ const UI = (function () {
         ].filter(Boolean).join(" "),
         item: item,
         placed: placed,
+        share: {
+          achievements: [{ key: r.achievement_key, name: a.name, description: a.description, earned_at: r.earned_at,
+            event: event || null, item: item || null, points: a.event_points || 0 }],
+        },
       });
     });
+  }
+
+  // Share an achievement: share.js is only fetched when someone wants it
+  // (profile.html loads it anyway). options: see SHARE.achievement.
+  const OWN_VERSION = ((document.currentScript && document.currentScript.src) || "").replace(/^[^?]*/, "");
+  let shareScript = null;
+  function loadShare() {
+    if (typeof SHARE !== "undefined") return Promise.resolve();
+    if (!shareScript) {
+      shareScript = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "share.js" + OWN_VERSION;
+        s.onload = resolve;
+        s.onerror = () => { shareScript = null; reject(new Error("share.js didn't load")); };
+        document.head.appendChild(s);
+      });
+    }
+    return shareScript;
+  }
+
+  async function shareAchievement(options, button) {
+    if (button) button.disabled = true;
+    try {
+      await loadShare();
+      await SHARE.achievement(options);
+    } catch (e) {
+      window.alert("Sorry, sharing isn't working right now. Please try again.");
+    } finally {
+      if (button) button.disabled = false;
+    }
   }
 
   // ---------- Events ----------
@@ -1765,5 +1806,5 @@ const UI = (function () {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(claimGifts, 800));
   else setTimeout(claimGifts, 800);
 
-  return { signupFrom, liveEvent, eventBanner, calendarCard, calendarProgress, heldNotice, heldForCrisis, crisisPostedText, CRISIS_WARNING, automodWatch, saleBanner, centralTime, starterChecklist, linkify, readMore, giftedTag, iconOrLabel, reviewIcons, openAccessibility, REMOVAL_REASONS, removalReasonLabel, friendlyDate, timeTag, emptyState, celebrate, checkAchievements, sparkles, itemArt, soilImage, sizeName, sizeBadge, setBiome, biomeSymbol, memberBadge, biomeSwatch, biomeLook, biomePreview, openBiomePreview, previewOnHover, previewButton, startModSession, refreshLimits, variationForm, LEVELS, levelInfo, levelBadge };
+  return { signupFrom, shareAchievement, liveEvent, eventBanner, calendarCard, calendarProgress, heldNotice, heldForCrisis, crisisPostedText, CRISIS_WARNING, automodWatch, saleBanner, centralTime, starterChecklist, linkify, readMore, giftedTag, iconOrLabel, reviewIcons, openAccessibility, REMOVAL_REASONS, removalReasonLabel, friendlyDate, timeTag, emptyState, celebrate, checkAchievements, sparkles, itemArt, soilImage, sizeName, sizeBadge, setBiome, biomeSymbol, memberBadge, biomeSwatch, biomeLook, biomePreview, openBiomePreview, previewOnHover, previewButton, startModSession, refreshLimits, variationForm, LEVELS, levelInfo, levelBadge };
 })();
