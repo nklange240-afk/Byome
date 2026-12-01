@@ -418,7 +418,7 @@ const SHARE = (function () {
       options.username ? Promise.resolve(options.username) : myUsername(),
     ]);
     const first = list.find((a) => a.key === options.chosen) || list[list.length - 1];
-    const saved = readPrefs(ACHIEVEMENT_PREFS_KEY, { shape: "post", name: "on", footer: "grow", code: "on" });
+    const saved = readPrefs(ACHIEVEMENT_PREFS_KEY, { shape: "post", name: "on", date: "on", footer: "grow", code: "on" });
     const prefs = Object.assign({}, saved, { achievement: first.key });
     // The event's own color the first time; after that, what they chose
     if (!saved.background || !hasBackground(saved.background, biomeKeys)) {
@@ -433,6 +433,7 @@ const SHARE = (function () {
     groups.push(
       { name: "background", legend: "Background", options: backgroundChoices(biomeKeys) },
       { name: "name", legend: "Your name", options: [["on", "Show"], ["off", "Hide"]] },
+      { name: "date", legend: "Date earned", options: [["on", "Show"], ["off", "Hide"]] },
       { name: "footer", legend: "Bottom line", options: [["grow", "Grow your own shelf"], ["join", "Join me on Byome"], ["none", "None"]] },
     );
     if (code) groups.push({ name: "code", legend: "Your invite code (" + code + ")", options: [["on", "Show"], ["off", "Hide"]] });
@@ -442,7 +443,7 @@ const SHARE = (function () {
       ? window.location.origin + "/signup.html?ref=" + encodeURIComponent(code) + "&from=achievement"
       : window.location.origin + "/signup.html?from=achievement");
     // (only the choices worth keeping for next time are remembered)
-    const remember = () => savePrefs(ACHIEVEMENT_PREFS_KEY, { shape: prefs.shape, background: prefs.background, name: prefs.name, footer: prefs.footer, code: prefs.code });
+    const remember = () => savePrefs(ACHIEVEMENT_PREFS_KEY, { shape: prefs.shape, background: prefs.background, name: prefs.name, date: prefs.date, footer: prefs.footer, code: prefs.code });
 
     return studio({
       heading: "Share your achievement",
@@ -519,9 +520,10 @@ const SHARE = (function () {
       const footer = footerText(prefs.footer);
       const reach = drawBottom(pic, footer, code);
       const earned = a.earned_at ? new Date(a.earned_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
+      const when = prefs.date !== "off" ? earned : "";
       const who = prefs.name === "on" && username
-        ? "Earned by " + username + (earned ? " on " + earned : "")
-        : earned ? "Earned " + earned : "";
+        ? "Earned by " + username + (when ? " on " + when : "")
+        : when ? "Earned " + when : "";
       let bottom = reach;
       if (who) {
         ctx.fillStyle = pic.ink;

@@ -1029,8 +1029,8 @@ async function showBetaBadge(profile) {
 }
 
 // Achievements earned, shown on every profile under the shelf:
-//   - tucked away by event, as pills (newest event first, then everyday
-//     achievements); tapping a pill opens it into a box of that event's
+//   - tucked away by event, as pills (everyday achievements first, then
+//     events, newest first); tapping a pill opens it into a box of that event's
 //     achievements
 // Every achievement chip opens an info box (like the shelf's) on
 // hover, tap or tab, saying how it was earned, when, and its reward.
@@ -1141,7 +1141,7 @@ async function showAchievements(profileId, isMe, username) {
     return chip;
   }
 
-  // Groups: each event (newest first), then the everyday ones
+  // Groups: the everyday ones first, then each event (newest first)
   function groups() {
     const byKey = {};
     const list = [];
@@ -1154,7 +1154,7 @@ async function showAchievements(profileId, isMe, username) {
       }
       byKey[key].rows.push(row);
     });
-    return list.sort((x, y) => (!x.event) - (!y.event) ||
+    return list.sort((x, y) => (!y.event) - (!x.event) ||
       (x.event && y.event ? new Date(y.event.starts_at) - new Date(x.event.starts_at) : 0));
   }
 
