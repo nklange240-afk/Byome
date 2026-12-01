@@ -1029,14 +1029,12 @@ async function showBetaBadge(profile) {
 }
 
 // Achievements earned, shown on every profile under the shelf:
-//   - up to 3 featured ones at the top, as tiles with their badge (the
-//     member picks them; until then, their newest 3)
-//   - the rest tucked away by event, newest event first, then everyday
+//   - tucked away by event, newest event first, then everyday
 //     achievements, each group opening with a tap
 // Every achievement (tile or chip) opens an info box (like the shelf's) on
 // hover, tap or tab, saying how it was earned, when, and its reward.
-// On your own profile: "Choose featured" and "Share an achievement".
-async function showAchievements(profileId, isMe, username, featuredKeys) {
+// On your own profile: "Share an achievement".
+async function showAchievements(profileId, isMe, username) {
   const box = document.getElementById("achievements");
   const load = (columns) => supabaseClient.from("user_achievements").select(columns)
     .eq("user_id", profileId).order("earned_at", { ascending: true });
@@ -1051,8 +1049,6 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
   if (!error) data = data.filter((row) => row.achievement);
   if (error || !data.length) return;
 
-  let featured = (featuredKeys || []).filter((k) => data.some((row) => row.achievement_key === k));
-  let choosing = false, picks = [], note = "";
 
   // Beta testing achievements are blue rather than event orange
   // (database/2026-12-08-beta-event.sql)
@@ -1126,7 +1122,7 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
     tip.hidden = true;
   }
 
-  // ---------- Tiles and chips ----------
+  // ---------- Chips ----------
   function chipFor(row) {
     const event = row.achievement.event;
     const chip = el("button", "achievement" + eventClasses(event));
@@ -1141,40 +1137,7 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
       chip.appendChild(starIcon());
     }
     chip.appendChild(el("span", "achievement-name", row.achievement.name));
-    if (choosing) {
-      const n = picks.indexOf(row.achievement_key);
-      chip.classList.add("is-choosing");
-      chip.setAttribute("aria-pressed", n === -1 ? "false" : "true");
-      if (n !== -1) chip.appendChild(el("span", "achievement-pick", String(n + 1)));
-    }
     return chip;
-  }
-
-  // A featured achievement: its badge (the event's, or the star)
-  function tileFor(row) {
-    const a = row.achievement;
-    const tile = el("button", "achievement-tile" + eventClasses(a.event));
-    tile.type = "button";
-    tile._row = row;
-    const art = el("span", "achievement-tile-art");
-    if (a.event && a.event.badge_image) {
-      const badge = badgeFor(a.event, "achievement-tile-badge");
-      badge.addEventListener("error", () => badge.replaceWith(starIcon()));
-      art.appendChild(badge);
-    } else {
-      art.appendChild(starIcon());
-    }
-    tile.append(art, el("span", "achievement-tile-name", a.name));
-    if (a.event) tile.appendChild(el("span", "achievement-tile-event", a.event.name));
-    return tile;
-  }
-
-  // Featured: the member's picks, or their newest 3
-  function featuredRows() {
-    const rows = featured.length
-      ? featured.map((k) => data.find((row) => row.achievement_key === k)).filter(Boolean)
-      : data.slice().reverse();
-    return rows.slice(0, 3);
   }
 
   // Groups: each event (newest first), then the everyday ones
@@ -1203,26 +1166,14 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
     head.appendChild(el("span", "achievement-count", " (" + data.length + ")"));
     parts.push(head);
 
-    if (!choosing && data.length > 3) {
-      const row = el("div", "achievement-featured");
-      featuredRows().forEach((r) => row.appendChild(tileFor(r)));
-      parts.push(row);
-    }
-
-    if (choosing) {
-      const help = el("p", "achievement-choose-note", note || ("Tap up to 3 achievements to feature at the top of your profile, in the order you tap them (" + picks.length + " of 3 chosen)."));
-      help.setAttribute("aria-live", "polite");
-      parts.push(help);
-    }
-
     const all = groups();
     const wrap = el("div", "achievement-groups");
     all.forEach((g) => {
       const key = g.event ? g.event.key : "everyday";
       const details = el("details", "achievement-group" + eventClasses(g.event));
       // a member with only a few has nothing to tidy away
-      details.open = choosing || all.length === 1 || data.length <= 3 || Boolean(opened[key]);
-      details.addEventListener("toggle", () => { if (!choosing) opened[key] = details.open; });
+      details.open = all.length === 1 || data.length <= 3 || Boolean(opened[key]);
+      details.addEventListener("toggle", () => { opened[key] = details.open; });
       const summary = el("summary", "achievement-group-head");
       if (g.event && g.event.badge_image) {
         const b = badgeFor(g.event, "achievement-group-badge");
@@ -1244,85 +1195,33 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
     });
     parts.push(wrap);
 
-    // Your own: choose your featured ones, or share one (share.js)
-    if (isMe) {
+    // Your own: share one (share.js)
+    if (isMe && data.some((row) => row.achievement_key)) {
       const actions = el("div", "achievement-actions");
-      if (choosing) {
-        const save = el("button", "btn btn-solid", "Save");
-        save.type = "button";
-        save.addEventListener("click", saveFeatured);
-        const cancel = el("button", "btn btn-ghost", "Cancel");
-        cancel.type = "button";
-        cancel.addEventListener("click", () => { choosing = false; note = ""; render(); });
-        actions.append(save, cancel);
-      } else {
-        if (data.length > 3) {
-          const choose = el("button", "btn btn-ghost", "Choose featured");
-          choose.type = "button";
-          choose.addEventListener("click", () => {
-            choosing = true;
-            note = "";
-            picks = featuredRows().map((r) => r.achievement_key);
-            render();
-            box.querySelector(".achievement-choose-note").scrollIntoView({ block: "nearest" });
-          });
-          actions.appendChild(choose);
-        }
-        if (data.some((row) => row.achievement_key)) {
-          const share = el("button", "btn btn-ghost", "Share an achievement");
-          share.type = "button";
-          share.addEventListener("click", () => UI.shareAchievement({
-            username: username,
-            achievements: data.map((row) => {
-              const a = row.achievement;
-              return { key: row.achievement_key, name: a.name, description: a.description, earned_at: row.earned_at,
-                event: a.event || null, item: a.reward && a.reward.image ? a.reward : null, points: a.event_points || 0 };
-            }),
-          }, share));
-          actions.appendChild(share);
-        }
-      }
-      if (actions.children.length) parts.push(actions);
+      const share = el("button", "btn btn-ghost", "Share an achievement");
+      share.type = "button";
+      share.addEventListener("click", () => UI.shareAchievement({
+        username: username,
+        achievements: data.filter((row) => row.achievement_key).map((row) => {
+          const a = row.achievement;
+          return { key: row.achievement_key, name: a.name, description: a.description, earned_at: row.earned_at,
+            event: a.event || null, item: a.reward && a.reward.image ? a.reward : null, points: a.event_points || 0 };
+        }),
+      }, share));
+      actions.appendChild(share);
+      parts.push(actions);
     }
     parts.push(tip);
     box.replaceChildren(...parts);
   }
 
-  async function saveFeatured(e) {
-    const btn = e.currentTarget;
-    btn.disabled = true;
-    const { data: saved, error: saveError } = await supabaseClient.rpc("set_featured_achievements", { p_keys: picks });
-    btn.disabled = false;
-    if (saveError) {
-      note = "Sorry, your choices couldn't be saved. Please try again later.";
-      render();
-      return;
-    }
-    featured = saved || [];
-    choosing = false;
-    note = "";
-    render();
-  }
-
-  function pick(chip) {
-    const key = chip._row.achievement_key;
-    const n = picks.indexOf(key);
-    if (n !== -1) picks.splice(n, 1);
-    else if (picks.length >= 3) { note = "You can feature 3 at most. Tap one you've chosen to take it off first."; render(); return; }
-    else picks.push(key);
-    note = "";
-    render();
-    const again = Array.from(box.querySelectorAll(".achievement")).find((c) => c._row.achievement_key === key);
-    if (again) again.focus();
-  }
-
   // ---------- Hover, tap and keyboard ----------
-  const TARGETS = ".achievement, .achievement-tile";
+  const TARGETS = ".achievement";
   let lastPointer = "mouse";
   let pressing = false; // a tap also focuses the chip; let the tap decide
   box.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; pressing = true; });
   box.addEventListener("pointerover", (e) => {
-    if (e.pointerType !== "mouse" || choosing) return;
+    if (e.pointerType !== "mouse") return;
     const chip = e.target.closest(TARGETS);
     if (chip && chip !== current) show(chip);
   });
@@ -1335,12 +1234,11 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
     pressing = false;
     const chip = e.target.closest(TARGETS);
     if (!chip) return;
-    if (choosing) { if (chip.classList.contains("achievement")) pick(chip); return; }
     if (lastPointer === "mouse" && chip === current) return;
     if (chip === current && lastPointer !== "mouse") hide(); else show(chip);
   });
   box.addEventListener("focusin", (e) => {
-    if (pressing || choosing) return;
+    if (pressing) return;
     const chip = e.target.closest(TARGETS);
     if (chip) show(chip);
   });
@@ -1369,9 +1267,7 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
     return (wanted ? q.eq("username", wanted) : q.eq("id", me)).maybeSingle();
   };
   // (bios come from database/2026-11-16-starter-checklist.sql)
-  // (featured achievements: database/2027-01-14-featured-achievements.sql)
-  let { data: profile, error: profileError } = await find(columns + ", bio, featured_achievements");
-  if (profileError) ({ data: profile, error: profileError } = await find(columns + ", bio"));
+  let { data: profile, error: profileError } = await find(columns + ", bio");
   if (profileError) ({ data: profile } = await find(columns));
 
   if (!profile) {
@@ -1430,7 +1326,7 @@ async function showAchievements(profileId, isMe, username, featuredKeys) {
   showLevel(profile, isMe, me);
   if (isMe) showPoints(profile.id, profile.is_moderator);
   showBiome(profile.id, isMe, profile.username, profile);
-  showAchievements(profile.id, profile.id === me, profile.username, profile.featured_achievements);
+  showAchievements(profile.id, profile.id === me, profile.username);
   // Your own profile: the starter checklist, just above your achievements
   if (isMe) {
     UI.starterChecklist((card) => {
