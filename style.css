@@ -2049,6 +2049,53 @@ select:focus-visible {
   gap: 1rem;
 }
 
+/* Share my shelf: the shelf drawn off-screen at a fixed size, one column */
+.shelf-share-render {
+  position: fixed;
+  left: -12000px;
+  top: 0;
+  width: 900px;
+  pointer-events: none;
+}
+
+.shelf-share-render .biome-shelf,
+.shelf-share-render .biome-shelf.is-open {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  grid-template-columns: 1fr !important;
+}
+
+.shelf-share-render .biome-plank-row {
+  grid-column: 1 !important;
+}
+
+.shelf-share-render .biome-companion,
+.shelf-share-render .biome-plant {
+  animation: none !important;
+}
+
+.share-dialog .share-preview {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0.5rem auto 0.75rem;
+  border-radius: 12px;
+}
+
+.biome-head {
+  flex-wrap: wrap;
+}
+
+.biome-head .btn-ghost {
+  margin-left: auto;
+}
+
+.biome-head .btn-ghost + .btn {
+  margin-left: 0;
+}
+
 .biome-head .section-title {
   margin: 0;
 }
