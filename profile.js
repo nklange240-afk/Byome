@@ -887,153 +887,53 @@ async function showBiome(profileId, isMe, username, profile) {
   shareBtn.type = "button";
   shareBtn.hidden = true;
   arrangeBtn.before(shareBtn);
-  shareBtn.addEventListener("click", openShareStudio);
+  shareBtn.addEventListener("click", () => {
+    shareBtn.disabled = true;
+    openShareStudio().finally(() => { shareBtn.disabled = false; });
+  });
 
-  // Plain backgrounds: [name, top color, bottom color, light (dark text)]
-  const SHARE_PLAINS = {
-    cream: ["Cream", [246, 241, 230], [233, 222, 199], true],
-    green: ["Green", [52, 86, 64], [24, 44, 32], false],
-    night: ["Night", [44, 56, 88], [14, 20, 38], false],
-    blush: ["Blush", [250, 228, 228], [236, 196, 200], true],
-    berry: ["Berry", [128, 24, 36], [60, 10, 20], false],
-  };
   const SHARE_PREFS_KEY = "byome-share-picture";
-  function sharePrefs() {
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(SHARE_PREFS_KEY) || "{}") || {}; } catch (e) { /* fine */ }
-    return Object.assign({ background: "biome:" + (document.body.dataset.biome || "forest"), title: "name", footer: "grow", stats: "on", code: "on" }, saved);
-  }
 
   async function openShareStudio() {
-    const prefs = sharePrefs();
-    // Your invite code (database/2026-10-19-referrals.sql): with it on, the
-    // link goes straight to sign-up with the code filled in
-    const inviteCode = await supabaseClient.rpc("my_referrals")
-      .then((res) => (res.error || !res.data ? null : res.data.code || null), () => null);
-    const shareUrl = () => (prefs.code === "on" && inviteCode
-      ? window.location.origin + "/signup.html?ref=" + encodeURIComponent(inviteCode) + "&from=shelf"
-      : window.location.origin + "/profile.html?user=" + encodeURIComponent(username) + "&from=shelf");
-    // Biomes you can use: the free ones and any you own
     const biomes = Object.values(items).filter((it) => it.kind === "biome" && (it.starter || owned[it.key]) && UI.biomeLook(it.key))
-      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-    if (!biomes.some((b) => "biome:" + b.key === prefs.background) && !SHARE_PLAINS[prefs.background.replace("plain:", "")]) {
-      prefs.background = biomes.length ? "biome:" + biomes[0].key : "plain:green";
-    }
-
-    const dialog = el("dialog", "celebrate share-dialog");
-    dialog.setAttribute("aria-labelledby", "share-heading");
-    const h = el("h2", null, "Share your shelf");
-    h.id = "share-heading";
-    const preview = el("img", "share-preview");
-    preview.alt = "A picture of your Byome shelf";
-    const status = el("p", "share-status", "Making your picture...");
-    status.setAttribute("aria-live", "polite");
-    dialog.append(h, preview, status);
-
-    // The choices
-    function group(name, legend, options) {
-      const set = el("fieldset", "a11y-group");
-      set.appendChild(el("legend", null, legend));
-      const choices = el("div", "a11y-choices");
-      options.forEach(([value, label, swatch]) => {
-        const choice = el("label", "a11y-choice");
-        const input = el("input");
-        input.type = "radio";
-        input.name = "share-" + name;
-        input.value = value;
-        input.checked = prefs[name] === value;
-        input.addEventListener("change", () => {
-          if (!input.checked) return;
-          prefs[name] = value;
-          try { localStorage.setItem(SHARE_PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* fine */ }
-          redraw();
-        });
-        const text = el("span", null, label);
-        if (swatch) {
-          const dot = el("span", "share-swatch");
-          dot.style.background = "linear-gradient(rgb(" + swatch[0].join(",") + "), rgb(" + swatch[1].join(",") + "))";
-          text.prepend(dot);
-        }
-        choice.append(input, text);
-        choices.appendChild(choice);
-      });
-      set.appendChild(choices);
-      return set;
-    }
-    const backgrounds = biomes.map((b) => { const look = UI.biomeLook(b.key); return ["biome:" + b.key, look.name, [look.top, look.deep]]; })
-      .concat(Object.keys(SHARE_PLAINS).map((k) => ["plain:" + k, SHARE_PLAINS[k][0], [SHARE_PLAINS[k][1], SHARE_PLAINS[k][2]]]));
-    dialog.append(
-      group("background", "Background", backgrounds),
-      group("title", "Title", [["name", username + "'s shelf"], ["mine", "My Byome shelf"], ["none", "No title"]]),
-      group("stats", "Your stats", [["on", "Show"], ["off", "Hide"]]),
-      group("footer", "Bottom line", [["grow", "Grow your own shelf"], ["join", "Join me on Byome"], ["none", "None"]]),
-    );
-    if (inviteCode) dialog.appendChild(group("code", "Your invite code (" + inviteCode + ")", [["on", "Show"], ["off", "Hide"]]));
-
-    const actions = el("div", "celebrate-actions");
-    const shareNow = el("button", "btn btn-solid", "Share");
-    shareNow.type = "button";
-    const save = el("a", "btn btn-solid", "Download picture");
-    save.download = "my-byome-shelf.png";
-    const copy = el("button", "btn btn-ghost", "Copy link");
-    copy.type = "button";
-    const close = el("button", "btn btn-ghost", "Close");
-    close.type = "button";
-    actions.append(shareNow, save, copy, close);
-    dialog.appendChild(actions);
-
-    let blob = null, picture = null;
-    const canShareFiles = (b) => navigator.canShare && navigator.canShare({ files: [new File([b], "my-byome-shelf.png", { type: "image/png" })] });
-    shareNow.hidden = true;
-    shareNow.addEventListener("click", async () => {
-      if (!blob) return;
-      try {
-        const url = shareUrl();
-        const text = prefs.code === "on" && inviteCode
-          ? "Come grow a shelf with me on Byome! Use my invite code " + inviteCode + ": " + url
-          : "Come see my shelf on Byome! " + url;
-        await navigator.share({ files: [new File([blob], "my-byome-shelf.png", { type: "image/png" })], title: "My Byome shelf", text: text });
-      } catch (e) { /* closed the share menu */ }
-    });
-    copy.addEventListener("click", async () => {
-      const url = shareUrl();
-      try { await navigator.clipboard.writeText(url); copy.textContent = "Link copied!"; }
-      catch (e) { window.prompt("Copy this link:", url); }
-    });
-    close.addEventListener("click", () => dialog.close());
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).map((b) => b.key);
+    const prefs = SHARE.readPrefs(SHARE_PREFS_KEY, { background: "biome:" + (document.body.dataset.biome || "forest"), title: "name", footer: "grow", stats: "on", code: "on" });
+    if (!SHARE.hasBackground(prefs.background, biomes)) prefs.background = biomes.length ? "biome:" + biomes[0] : "plain:green";
+    // Your invite code: with it on, the link goes straight to sign-up with
+    // the code filled in
+    const [inviteCode, stats] = await Promise.all([SHARE.inviteCode(), shareStats()]);
+    const codeOn = () => prefs.code === "on" && inviteCode;
 
     // The shelf, built once off-screen at a fixed size in your chosen style
-    const stage = el("div", "shelf-share-render");
     const shelfNode = BIOME.build(items, shelfKey, placed, { overlay: overlayKey, open: shelfStyle === "open" });
-    shelfNode.querySelectorAll("img").forEach((i) => { i.loading = "eager"; });
-    stage.appendChild(shelfNode);
-    document.body.appendChild(stage);
-    dialog.addEventListener("close", () => { stage.remove(); dialog.remove(); if (picture) URL.revokeObjectURL(picture); });
-    document.body.appendChild(dialog);
-    dialog.showModal();
+    const stage = SHARE.stage(shelfNode);
+    await SHARE.ready(shelfNode);
 
-    const stats = await shareStats();
-    let drawing = 0;
-    async function redraw() {
-      const mine = ++drawing;
-      status.hidden = false;
-      try {
-        const b = await drawShelfPicture(shelfNode, prefs, stats, prefs.code === "on" ? inviteCode : null);
-        copy.textContent = "Copy link";
-        if (mine !== drawing) return;
-        blob = b;
-        if (picture) URL.revokeObjectURL(picture);
-        picture = URL.createObjectURL(blob);
-        preview.src = picture;
-        save.href = picture;
-        status.hidden = true;
-        shareNow.hidden = !canShareFiles(blob);
-        save.className = shareNow.hidden ? "btn btn-solid" : "btn btn-ghost";
-      } catch (e) {
-        if (mine === drawing) status.textContent = "Sorry, the picture couldn't be made. Please try again.";
-      }
-    }
-    redraw();
+    const groups = [
+      { name: "background", legend: "Background", options: SHARE.backgroundChoices(biomes) },
+      { name: "title", legend: "Title", options: [["name", username + "'s shelf"], ["mine", "My Byome shelf"], ["none", "No title"]] },
+      { name: "stats", legend: "Your stats", options: [["on", "Show"], ["off", "Hide"]] },
+      { name: "footer", legend: "Bottom line", options: [["grow", "Grow your own shelf"], ["join", "Join me on Byome"], ["none", "None"]] },
+    ];
+    if (inviteCode) groups.push({ name: "code", legend: "Your invite code (" + inviteCode + ")", options: [["on", "Show"], ["off", "Hide"]] });
+
+    SHARE.studio({
+      heading: "Share your shelf",
+      alt: "A picture of your Byome shelf",
+      fileName: "my-byome-shelf.png",
+      title: "My Byome shelf",
+      prefs: prefs,
+      prefsKey: SHARE_PREFS_KEY,
+      groups: groups,
+      draw: (p) => drawShelfPicture(shelfNode, p, stats, codeOn() ? inviteCode : null),
+      url: () => (codeOn()
+        ? window.location.origin + "/signup.html?ref=" + encodeURIComponent(inviteCode) + "&from=shelf"
+        : window.location.origin + "/profile.html?user=" + encodeURIComponent(username) + "&from=shelf"),
+      text: (p, url) => (codeOn()
+        ? "Come grow a shelf with me on Byome! Use my invite code " + inviteCode + ": " + url
+        : "Come see my shelf on Byome! " + url),
+      onClose: () => stage.remove(),
+    });
   }
 
   // Your numbers for the picture: reviews, posts, level, member since
@@ -1049,126 +949,32 @@ async function showBiome(profileId, isMe, username, profile) {
     return parts.join("  ·  ");
   }
 
-  function loadImage(src) {
-    return new Promise((resolve) => {
-      const i = new Image();
-      i.onload = () => resolve(i);
-      i.onerror = () => resolve(null);
-      i.src = src;
-    });
-  }
-
   async function drawShelfPicture(shelfNode, prefs, stats, inviteCode) {
-    const W = 1080, H = 1350;
-    const imgs = Array.from(shelfNode.querySelectorAll("img"));
-    await Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? Promise.resolve() : i.decode().catch(() => {}))));
-    if (document.fonts) await Promise.all([document.fonts.load("600 64px Fraunces"), document.fonts.load("600 34px 'Work Sans'")]).catch(() => {});
-
-    // The background: a plain color, or a biome with its art
-    const [kind, key] = prefs.background.split(":");
-    let stops, light, layers = [];
-    if (kind === "plain" && SHARE_PLAINS[key]) {
-      stops = [SHARE_PLAINS[key][1], SHARE_PLAINS[key][2]];
-      light = SHARE_PLAINS[key][3];
-    } else {
-      const look = UI.biomeLook(key) || UI.biomeLook("forest");
-      stops = look.stops || [look.top, look.deep];
-      light = Boolean(look.light);
-      layers = look.overlays || (look.overlay ? [{ image: look.overlay }] : []);
-    }
-    const ink = light ? "#24402F" : "#F3EDE0";
-    const logo = await loadImage(light ? "logo-wordmark-green.png" : "logo-wordmark.png");
-    const art = await Promise.all(layers.map((o) => loadImage(BIOME.src(o.image)).then((img) => ({ img, o }))));
-
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    stops.forEach((c, k) => grad.addColorStop(k / (stops.length - 1), "rgb(" + c.join(",") + ")"));
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-    // the biome's hand-drawn art, down both sides as on the site
-    art.forEach(({ img, o }) => {
-      if (!img) return;
-      ctx.globalAlpha = o.opacity === undefined ? 0.6 : o.opacity;
-      const h = img.naturalHeight * W / img.naturalWidth;
-      for (let y = -((o.offsetY || 0) % h); y < H; y += h) ctx.drawImage(img, 0, y, W, h);
-    });
-    ctx.globalAlpha = 1;
-
+    const pic = await SHARE.paint(prefs.background);
+    const ctx = pic.ctx;
     // The words that are on: logo, title, stats, the line at the bottom
-    let y = 56;
-    if (logo) {
-      const lw = 280, lh = lw * logo.naturalHeight / logo.naturalWidth;
-      ctx.drawImage(logo, (W - lw) / 2, y, lw, lh);
-      y += lh + 30;
-    }
-    ctx.textAlign = "center";
-    ctx.fillStyle = ink;
+    let y = SHARE.drawLogo(pic, 56) + 30;
+    ctx.fillStyle = pic.ink;
     const title = prefs.title === "name" ? username + "'s shelf" : prefs.title === "mine" ? "My Byome shelf" : "";
     if (title) {
-      ctx.font = "600 62px Fraunces, Georgia, serif";
+      ctx.font = SHARE.font(600, 62, true);
       let t = title;
-      while (ctx.measureText(t).width > W - 120 && t.length > 4) t = t.slice(0, -2);
-      ctx.fillText(t, W / 2, y + 52);
+      while (ctx.measureText(t).width > SHARE.W - 120 && t.length > 4) t = t.slice(0, -2);
+      ctx.fillText(t, SHARE.W / 2, y + 52);
       y += 80;
     }
     if (prefs.stats === "on" && stats) {
-      ctx.font = "500 30px 'Work Sans', Helvetica, Arial, sans-serif";
+      ctx.font = SHARE.font(500, 30);
       ctx.globalAlpha = 0.9;
-      ctx.fillText(stats, W / 2, y + 34);
+      ctx.fillText(stats, SHARE.W / 2, y + 34);
       ctx.globalAlpha = 1;
       y += 52;
     }
-    const footer = prefs.footer === "grow" ? "Grow your own shelf, free at byome.xyz" : prefs.footer === "join" ? "Join me on Byome: byome.xyz" : "";
-    // From the bottom up: the line in its pill, then your invite code
-    const pillY = 1200;
-    const codeY = footer ? 1176 : 1290;
-    const bottom = (inviteCode ? codeY - 50 : footer ? pillY - 40 : 1300);
-
-    // The shelf, each picture in the order the page paints it
-    const box = shelfNode.getBoundingClientRect();
+    const bottom = SHARE.drawBottom(pic, SHARE.footerText(prefs.footer), inviteCode);
+    // The shelf in the space between
     const top = y + 24;
-    const scale = Math.min((W - 140) / box.width, (bottom - top) / box.height);
-    const ox = (W - box.width * scale) / 2, oy = top + (bottom - top - box.height * scale) / 2;
-    imgs.map((img, order) => {
-      const cs = getComputedStyle(img);
-      return { img, order, z: cs.position === "static" ? -1 : (parseInt(cs.zIndex, 10) || 0), opacity: Number(cs.opacity) };
-    }).sort((a, b) => a.z - b.z || a.order - b.order).forEach(({ img, opacity }) => {
-      if (!img.naturalWidth || img.offsetParent === null) return;
-      const r = img.getBoundingClientRect();
-      ctx.globalAlpha = opacity;
-      ctx.drawImage(img, ox + (r.left - box.left) * scale, oy + (r.top - box.top) * scale, r.width * scale, r.height * scale);
-    });
-    ctx.globalAlpha = 1;
-
-    if (inviteCode) {
-      ctx.fillStyle = ink;
-      ctx.font = "500 32px 'Work Sans', Helvetica, Arial, sans-serif";
-      const label = "Use my invite code: ";
-      ctx.font = "600 36px 'Work Sans', Helvetica, Arial, sans-serif";
-      const cw = ctx.measureText(inviteCode).width;
-      ctx.font = "500 32px 'Work Sans', Helvetica, Arial, sans-serif";
-      const lw = ctx.measureText(label).width;
-      const x0 = (W - lw - cw) / 2;
-      ctx.textAlign = "left";
-      ctx.fillText(label, x0, codeY);
-      ctx.font = "600 36px 'Work Sans', Helvetica, Arial, sans-serif";
-      ctx.fillText(inviteCode, x0 + lw, codeY);
-      ctx.textAlign = "center";
-    }
-    if (footer) {
-      ctx.font = "600 34px 'Work Sans', Helvetica, Arial, sans-serif";
-      const pw = ctx.measureText(footer).width + 80, ph = 76, px = (W - pw) / 2, py = pillY;
-      ctx.fillStyle = "#E0A83E";
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, ph / 2); else ctx.rect(px, py, pw, ph);
-      ctx.fill();
-      ctx.fillStyle = "#2A2412";
-      ctx.fillText(footer, W / 2, py + 50);
-    }
-    return await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no picture"))), "image/png"));
+    SHARE.drawNode(pic, shelfNode, { x: 70, y: top, w: SHARE.W - 140, h: bottom - top });
+    return await SHARE.toBlob(pic.canvas);
   }
 
   if (editing) markShelfStep();
@@ -1226,13 +1032,16 @@ async function showBetaBadge(profile) {
 // Achievements: a chip each. Hovering, tapping or tabbing to one opens an
 // info box (like the shelf's) saying how it was earned, when, and its
 // reward. Event achievements carry their event's badge.
-async function showAchievements(profileId) {
+async function showAchievements(profileId, isMe, username) {
   const box = document.getElementById("achievements");
   const load = (columns) => supabaseClient.from("user_achievements").select(columns)
     .eq("user_id", profileId).order("earned_at", { ascending: true });
   // (events come from database/2026-10-29-events-halloween.sql)
-  let { data, error } = await load("earned_at, achievement:achievements!achievement_key(name, description, sort_order, " +
-    "reward:biome_items!reward_item(name, rarity), event:events!event_key(key, name, starts_at, badge_image))");
+  // (the prize's picture and the points are for sharing your achievements)
+  let { data, error } = await load("achievement_key, earned_at, achievement:achievements!achievement_key(name, description, sort_order, event_points, " +
+    "reward:biome_items!reward_item(key, kind, name, image, rarity, over_pot), event:events!event_key(key, name, starts_at, badge_image))");
+  if (error) ({ data, error } = await load("earned_at, achievement:achievements!achievement_key(name, description, sort_order, " +
+    "reward:biome_items!reward_item(name, rarity), event:events!event_key(key, name, starts_at, badge_image))"));
   if (error) ({ data, error } = await load("earned_at, achievement:achievements!achievement_key(name, description, sort_order, reward:biome_items!reward_item(name, rarity))"));
   // (achievements you can't see, like another tester's beta ones, come back empty)
   if (!error) data = data.filter((row) => row.achievement);
@@ -1351,6 +1160,21 @@ async function showAchievements(profileId) {
   document.addEventListener("click", (e) => { if (current && !list.contains(e.target)) hide(); });
 
   box.append(list, tip);
+
+  // Your own: a picture of one to post anywhere (share.js)
+  if (isMe && data.some((row) => row.achievement_key)) {
+    const share = el("button", "btn btn-ghost achievement-share", "Share an achievement");
+    share.type = "button";
+    share.addEventListener("click", () => UI.shareAchievement({
+      username: username,
+      achievements: data.filter((row) => row.achievement_key).map((row) => {
+        const a = row.achievement;
+        return { key: row.achievement_key, name: a.name, description: a.description, earned_at: row.earned_at,
+          event: a.event || null, item: a.reward && a.reward.image ? a.reward : null, points: a.event_points || 0 };
+      }),
+    }, share));
+    box.appendChild(share);
+  }
   box.hidden = false;
 }
 
@@ -1429,7 +1253,7 @@ async function showAchievements(profileId) {
   showLevel(profile, isMe, me);
   if (isMe) showPoints(profile.id, profile.is_moderator);
   showBiome(profile.id, isMe, profile.username, profile);
-  showAchievements(profile.id);
+  showAchievements(profile.id, profile.id === me, profile.username);
   // Your own profile: the starter checklist, just above your achievements
   if (isMe) {
     UI.starterChecklist((card) => {

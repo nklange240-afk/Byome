@@ -2075,6 +2075,21 @@ select:focus-visible {
   animation: none !important;
 }
 
+/* Share an achievement: the drop-down of your achievements, and the button
+   under them on your profile */
+.share-dialog .share-select {
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-size: 0.95rem;
+  border-radius: 10px;
+}
+
+.achievement-share {
+  margin-top: 0.75rem;
+}
+
 .share-dialog {
   max-height: 92vh;
   overflow-y: auto;
