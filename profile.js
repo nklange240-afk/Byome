@@ -1030,7 +1030,8 @@ async function showBetaBadge(profile) {
 
 // Achievements earned, shown on every profile under the shelf:
 //   - tucked away by event, as pills (newest event first, then everyday
-//     achievements); tapping a pill shows that event's achievements
+//     achievements); tapping a pill opens it into a box of that event's
+//     achievements
 // Every achievement chip opens an info box (like the shelf's) on
 // hover, tap or tab, saying how it was earned, when, and its reward.
 // On your own profile: "Share an achievement".
@@ -1181,15 +1182,16 @@ async function showAchievements(profileId, isMe, username) {
       // a member with only a few has nothing to tidy away
       parts.push(listOf(data));
     } else {
-      // A pill for each event (and the everyday ones); tapping one shows
-      // its achievements underneath
-      const pills = el("ul", "achievement-list achievement-folders");
-      let panel = null;
+      // A pill for each event (and the everyday ones); tapping one opens
+      // it into a rounded box with that event's achievements inside
+      const folders = el("div", "achievement-folders");
       all.forEach((g) => {
         const key = g.event ? g.event.key : "everyday";
-        const pill = el("button", "achievement-folder" + eventClasses(g.event));
-        pill.type = "button";
         const open = openKey === key;
+        const folder = el("div", "achievement-folder" + eventClasses(g.event) + (open ? " is-open" : ""));
+        const pill = el("button", "achievement-folder-head");
+        pill.type = "button";
+        pill.dataset.key = key;
         pill.setAttribute("aria-expanded", open ? "true" : "false");
         if (g.event && g.event.badge_image) {
           const b = badgeFor(g.event, "achievement-badge");
@@ -1203,22 +1205,19 @@ async function showAchievements(profileId, isMe, username) {
         pill.addEventListener("click", () => {
           openKey = open ? null : key;
           render();
-          const again = box.querySelector('.achievement-folder[data-key="' + key + '"]');
+          const again = box.querySelector('.achievement-folder-head[data-key="' + key + '"]');
           if (again) again.focus();
         });
-        pill.dataset.key = key;
+        folder.appendChild(pill);
         if (open) {
-          panel = el("div", "achievement-folder-panel" + eventClasses(g.event));
-          panel.id = "achievement-folder-panel";
-          pill.setAttribute("aria-controls", panel.id);
-          panel.appendChild(listOf(g.rows));
+          const list = listOf(g.rows);
+          list.id = "achievement-folder-list";
+          pill.setAttribute("aria-controls", list.id);
+          folder.appendChild(list);
         }
-        const li = el("li");
-        li.appendChild(pill);
-        pills.appendChild(li);
+        folders.appendChild(folder);
       });
-      parts.push(pills);
-      if (panel) parts.push(panel);
+      parts.push(folders);
     }
 
     // Your own: share one (share.js)

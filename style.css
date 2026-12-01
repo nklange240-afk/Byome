@@ -3019,29 +3019,53 @@ div.biome-slot:focus-visible,
 }
 
 /* Tucked away by event: a pill for each, like the achievement chips, with
-   an arrow; the open one's achievements show underneath */
+   an arrow. The open one grows into a rounded box (a whole row wide) with
+   that event's achievements inside. */
+.achievement-folders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
 .achievement-folder {
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  transition: border-radius 0.2s ease, background-color 0.2s ease;
+}
+
+.achievement-folder.is-open {
+  flex: 1 1 100%;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  padding-bottom: 0.65rem;
+}
+
+.achievement-folder-head {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.7rem 0.25rem 0.75rem;
-  border: 1px solid var(--gold);
+  border: none;
   border-radius: 999px;
   background: none;
-  color: var(--gold);
+  color: inherit;
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.achievement-folder:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.achievement-folder.is-open > .achievement-folder-head {
+  padding-top: 0.5rem;
+  padding-bottom: 0.15rem;
 }
 
-.achievement-folder[aria-expanded="true"] {
-  background: rgba(255, 255, 255, 0.1);
+.achievement-folder-head:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .achievement-folder-arrow {
@@ -3054,16 +3078,13 @@ div.biome-slot:focus-visible,
   transition: transform 0.15s ease;
 }
 
-.achievement-folder[aria-expanded="true"] .achievement-folder-arrow {
+.achievement-folder.is-open .achievement-folder-arrow {
   transform: translateY(0.1em) rotate(225deg);
 }
 
-.achievement-folder-panel {
-  margin-top: 0.6rem;
-}
-
-.achievement-folder-panel .achievement-list {
-  margin-top: 0;
+.achievement-folder > .achievement-list {
+  margin: 0.4rem 0 0;
+  padding: 0 0.65rem;
 }
 
 .achievement-actions {
