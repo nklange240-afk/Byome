@@ -5682,6 +5682,126 @@ input[type="radio"] {
 }
 
 /* After signing up: "Almost there!" */
+/* Sign-up page: what Byome is, beside the form (above it on phones) */
+.signup-page {
+  align-items: center;
+  gap: 3rem;
+}
+
+.signup-intro {
+  max-width: 420px;
+}
+
+.signup-eyebrow {
+  margin-bottom: 0.4rem;
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.signup-intro h1 {
+  font-family: var(--font-heading);
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  margin-bottom: 1.1rem;
+}
+
+.signup-gift {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.signup-gift[hidden] {
+  display: none;
+}
+
+/* the tree and its decorations, on the same canvas */
+.signup-gift-art {
+  position: relative;
+  flex: 0 0 72px;
+  height: 90px;
+}
+
+.signup-gift-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.signup-gift p {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.signup-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.signup-points li {
+  position: relative;
+  padding-left: 1.4rem;
+  line-height: 1.45;
+}
+
+/* a little gold leaf before each point */
+.signup-points li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.45em;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 0 60% 0 60%;
+  background: var(--gold);
+}
+
+.signup-look {
+  font-size: 0.95rem;
+}
+
+.auth-card .auth-title {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 860px) {
+  .signup-page {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .signup-intro h1 {
+    font-size: 1.7rem;
+  }
+
+  .signup-intro,
+  .signup-page .auth-card {
+    max-width: 480px;
+  }
+
+  .signup-page .auth-card {
+    padding: 1.75rem 1.25rem;
+  }
+}
+
 .signup-done {
   text-align: center;
 }

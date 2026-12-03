@@ -25,8 +25,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=225" />
-  <script src="a11y.js?v=225"></script>
+  <link rel="stylesheet" href="style.css?v=226" />
+  <script src="a11y.js?v=226"></script>
 </head>
 <body>
 
@@ -41,10 +41,30 @@
     <nav id="nav-menu" class="nav-menu" hidden></nav>
   </header>
 
-  <main class="auth-page">
+  <main class="auth-page signup-page">
+    <!-- What Byome is, for people arriving from an ad or a shared link -->
+    <section class="signup-intro" aria-labelledby="signup-intro-heading">
+      <p class="signup-eyebrow">Welcome to Byome</p>
+      <h1 id="signup-intro-heading">The beauty community for honest reviews</h1>
+      <!-- Shown while new members get the Mini Christmas tree (signup.js) -->
+      <div class="signup-gift" id="signup-gift" hidden>
+        <div class="signup-gift-art" aria-hidden="true">
+          <img src="biome-assets/pot-christmas-tree.png" alt="" />
+          <img src="biome-assets/tree-classic.png" alt="" />
+        </div>
+        <p><strong>Join free and a Mini Christmas tree is waiting for your shelf.</strong> It's yours to keep and decorate.</p>
+      </div>
+      <ul class="signup-points">
+        <li>Honest reviews from people who actually use the products: what worked, and what didn't.</li>
+        <li>A friendly community to swap tips, ask questions and share favorites.</li>
+        <li>Every review grows your own digital shelf of hand-drawn plants and pots.</li>
+      </ul>
+      <p class="signup-look"><a class="inline-link" href="reviews.html">Have a look at the reviews first</a></p>
+    </section>
+
     <div class="auth-card">
-      <h1>Create your account</h1>
-      <p class="auth-sub">Join Byome to write reviews and take part in the community.</p>
+      <h2 class="auth-title">Create your free account</h2>
+      <p class="auth-sub">It only takes a minute.</p>
 
       <form id="signup-form" class="stacked-form">
         <label for="username">Username</label>
@@ -82,11 +102,11 @@
   <!-- Supabase's own code library, loaded from their servers -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Our shared connection setup -->
-  <script src="supabase-client.js?v=225"></script>
+  <script src="supabase-client.js?v=226"></script>
   <!-- Hamburger menu behavior -->
-  <script src="nav-menu.js?v=225"></script>
-  <script src="ui.js?v=225"></script>
+  <script src="nav-menu.js?v=226"></script>
+  <script src="ui.js?v=226"></script>
   <!-- The logic specific to this page -->
-  <script src="signup.js?v=225"></script>
+  <script src="signup.js?v=226"></script>
 </body>
 </html>
