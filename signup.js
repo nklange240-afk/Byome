@@ -1,3 +1,9 @@
+// ----- The welcome above the form -----
+// While new members get the Mini Christmas tree (database/2027-01-03-christmas-tree.sql,
+// until January 15 Central Time), say so: it's what the ads promise.
+const TREE_GIFT_ENDS = new Date("2027-01-15T06:00:00Z");
+if (Date.now() < TREE_GIFT_ENDS.getTime()) document.getElementById("signup-gift").hidden = false;
+
 // Grab the form and the message paragraph so we can work with them
 const signupForm = document.getElementById("signup-form");
 const messageEl = document.getElementById("signup-message");
