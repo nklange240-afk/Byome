@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Byome</title>
+  <!-- Where ads and shared links land (signup.html?from=... comes here first).
+       The homepage is the page for search engines, so this one stays out. -->
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-badge-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
+  <meta name="theme-color" content="#24402F" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Byome" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Honest beauty reviews from the people actually using the products, plus a community and a little shelf of plants to grow." />
+  <meta property="og:site_name" content="Byome" />
+  <meta property="og:title" content="Byome — honest beauty reviews, grown together" />
+  <meta property="og:description" content="Honest beauty reviews from the people actually using the products, plus a community and a little shelf of plants to grow." />
+  <meta property="og:image" content="https://byome.xyz/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=227" />
+  <script src="a11y.js?v=227"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="logo"><img src="logo-wordmark.png" alt="Byome home" width="1052" height="261" /></a>
+
+    <button id="menu-toggle" class="hamburger-btn" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav id="nav-menu" class="nav-menu" hidden></nav>
+  </header>
+
+  <main class="welcome-page">
+    <section class="hero welcome-hero">
+      <div class="hero-text">
+        <p class="signup-eyebrow">Welcome to Byome</p>
+        <h1>The beauty community for honest reviews</h1>
+        <p class="hero-sub">
+          Say what really worked and what didn't, find reviews from people with skin like yours,
+          and grow a little hand-drawn shelf of plants as you go.
+        </p>
+        <!-- Shown while new members get the Mini Christmas tree (welcome.js) -->
+        <div class="signup-gift welcome-gift" hidden>
+          <div class="signup-gift-art" aria-hidden="true">
+            <img src="biome-assets/pot-christmas-tree.png" alt="" />
+            <img src="biome-assets/tree-classic.png" alt="" />
+          </div>
+          <p><strong>Join free and a Mini Christmas tree is waiting for your shelf.</strong> It's yours to keep and decorate.</p>
+        </div>
+        <div class="hero-actions">
+          <a href="signup.html?join=1" class="btn btn-solid welcome-join">Join free</a>
+          <a href="reviews.html" class="btn btn-ghost">Look around first</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="biome-assets/hero-shelf.png" width="1060" height="401"
+          alt="A row of potted plants on a painted shelf: a zebra haworthia, daisies, an African violet and a little sprout." />
+      </div>
+    </section>
+
+    <section class="welcome-features" aria-labelledby="welcome-features-heading">
+      <h2 id="welcome-features-heading">What you'll find here</h2>
+      <div class="welcome-feature-grid">
+        <div class="welcome-feature">
+          <img src="biome-assets/level-sprout.png" alt="" />
+          <h3>Honest reviews</h3>
+          <p>Reviews earn points for being detailed and thoughtful, whether they're glowing or not. Filter by skin type to find people like you.</p>
+        </div>
+        <div class="welcome-feature">
+          <img src="biome-assets/level-bloom.png" alt="" />
+          <h3>Your own little shelf</h3>
+          <p>Reviews and posts earn points for hand-drawn plants, pots and decorations to fill your shelf and make it yours.</p>
+        </div>
+        <div class="welcome-feature">
+          <img src="biome-assets/event-christmas-2026.png" alt="" />
+          <h3>Seasonal events</h3>
+          <p>Holiday challenges, a daily calendar and limited-edition plants and pots to collect, only while the event is on.</p>
+        </div>
+        <div class="welcome-feature">
+          <img src="biome-assets/companion-cardinal-icon.png" alt="" />
+          <h3>A friendly community</h3>
+          <p>Ask questions, swap tips and celebrate what's working, with people who get it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- A few recent reviews, filled in by welcome.js (stays hidden if none load) -->
+    <section class="welcome-reviews" aria-labelledby="welcome-reviews-heading" hidden>
+      <h2 id="welcome-reviews-heading">Fresh from the community</h2>
+      <div class="welcome-review-list"></div>
+      <p class="welcome-more"><a class="inline-link" href="reviews.html">Read all the reviews</a></p>
+    </section>
+
+    <section class="welcome-end">
+      <h2>Come grow with us</h2>
+      <p>Free to join, and it only takes a minute.</p>
+      <div class="hero-actions">
+        <a href="signup.html?join=1" class="btn btn-solid welcome-join">Join free</a>
+        <a href="reviews.html" class="btn btn-ghost">Look around first</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Byome — built by the community, for the community.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js?v=227"></script>
+  <script src="nav-menu.js?v=227"></script>
+  <script src="ui.js?v=227"></script>
+  <script src="welcome.js?v=227"></script>
+</body>
+</html>

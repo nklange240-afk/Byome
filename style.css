@@ -9867,3 +9867,172 @@ dialog.daily-dialog {
   font-size: 0.85rem;
   opacity: 0.85;
 }
+
+/* =========================================================
+   WELCOME PAGE (welcome.html): where ads and shared links land
+   ========================================================= */
+.welcome-hero {
+  margin-bottom: 4rem;
+}
+
+.welcome-gift {
+  margin: -0.75rem 0 1.5rem;
+  max-width: 480px;
+}
+
+.welcome-features,
+.welcome-reviews,
+.welcome-end {
+  padding: 3.5rem 2rem;
+}
+
+.welcome-features {
+  background-color: var(--forest-mid);
+}
+
+.welcome-features h2,
+.welcome-reviews h2,
+.welcome-end h2 {
+  font-family: var(--font-heading);
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.welcome-feature-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+
+.welcome-feature img {
+  display: block;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  margin-bottom: 0.75rem;
+}
+
+.welcome-feature h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-feature p {
+  opacity: 0.85;
+  line-height: 1.5;
+}
+
+.welcome-review-list {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.welcome-review {
+  display: block;
+  padding: 1.25rem;
+  border: 1px solid var(--moss);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.15);
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.welcome-review:hover,
+.welcome-review:focus-visible {
+  border-color: var(--gold);
+}
+
+.welcome-review-product {
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.welcome-review-stars {
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-review h3 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.welcome-review-body {
+  opacity: 0.85;
+  line-height: 1.5;
+  margin-bottom: 0.6rem;
+}
+
+.welcome-review-who {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.welcome-more {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.welcome-end {
+  text-align: center;
+}
+
+.welcome-end h2 {
+  margin-bottom: 0.5rem;
+}
+
+.welcome-end p {
+  margin-bottom: 1.5rem;
+  opacity: 0.85;
+}
+
+.welcome-end .hero-actions {
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .welcome-feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .welcome-features,
+  .welcome-reviews,
+  .welcome-end {
+    padding: 2.5rem 1.25rem;
+  }
+
+  .welcome-feature-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .welcome-feature {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    column-gap: 1rem;
+  }
+
+  .welcome-feature img {
+    width: 64px;
+    height: 64px;
+    grid-row: span 2;
+  }
+
+  .welcome-end .hero-actions {
+    align-items: stretch;
+  }
+}
