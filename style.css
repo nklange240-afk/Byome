@@ -9908,12 +9908,25 @@ dialog.daily-dialog {
   gap: 2rem;
 }
 
-.welcome-feature img {
+.welcome-feature > img {
   display: block;
   width: 84px;
   height: 84px;
   object-fit: contain;
-  margin-bottom: 0.75rem;
+  margin: 36px 0 0.75rem; /* as tall as a potted plant, so headings line up */
+}
+
+/* A plant in its pot, drawn like the shelf; the plant reaches up above
+   the pot's square, so the square sits lower in the same space */
+.welcome-feature .welcome-potted {
+  position: relative;
+  width: 84px;
+  aspect-ratio: 1;
+  margin: 36px 0 0.75rem;
+}
+
+.welcome-potted img {
+  max-width: none;
 }
 
 .welcome-feature h3 {
@@ -10026,10 +10039,20 @@ dialog.daily-dialog {
     column-gap: 1rem;
   }
 
-  .welcome-feature img {
+  .welcome-feature > img,
+  .welcome-feature .welcome-potted {
+    grid-row: span 2;
+  }
+
+  .welcome-feature > img {
     width: 64px;
     height: 64px;
-    grid-row: span 2;
+    margin: 0;
+  }
+
+  .welcome-feature .welcome-potted {
+    width: 64px;
+    margin: 26px 0 0;
   }
 
   .welcome-end .hero-actions {
