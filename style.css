@@ -9867,3 +9867,266 @@ dialog.daily-dialog {
   font-size: 0.85rem;
   opacity: 0.85;
 }
+
+/* =========================================================
+   WELCOME PAGE (welcome.html): where ads and shared links land
+   ========================================================= */
+.welcome-hero {
+  margin-bottom: 4rem;
+}
+
+.welcome-gift {
+  margin: -0.75rem 0 1.5rem;
+  max-width: 480px;
+}
+
+.welcome-features,
+.welcome-reviews,
+.welcome-end {
+  padding: 3.5rem 2rem;
+}
+
+.welcome-features {
+  background-color: var(--forest-mid);
+}
+
+.welcome-features h2,
+.welcome-reviews h2,
+.welcome-end h2 {
+  font-family: var(--font-heading);
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.welcome-feature-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+
+.welcome-feature > img {
+  display: block;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  margin: 36px 0 0.75rem; /* as tall as a potted plant, so headings line up */
+}
+
+/* A plant in its pot, drawn like the shelf; the plant reaches up above
+   the pot's square, so the square sits lower in the same space */
+.welcome-feature .welcome-potted {
+  position: relative;
+  width: 84px;
+  aspect-ratio: 1;
+  margin: 36px 0 0.75rem;
+}
+
+.welcome-potted img {
+  max-width: none;
+}
+
+.welcome-feature h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-feature p {
+  opacity: 0.85;
+  line-height: 1.5;
+}
+
+.welcome-review-list {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.welcome-review {
+  display: block;
+  padding: 1.25rem;
+  border: 1px solid var(--moss);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.15);
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.welcome-review:hover,
+.welcome-review:focus-visible {
+  border-color: var(--gold);
+}
+
+.welcome-review-product {
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.welcome-review-leaves {
+  margin-bottom: 0.5rem;
+}
+
+.welcome-review h3 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.welcome-review-body {
+  opacity: 0.85;
+  line-height: 1.5;
+  margin-bottom: 0.6rem;
+}
+
+.welcome-review-who {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.welcome-more {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+/* A note from the founder, with their profile picture */
+.welcome-founder {
+  padding: 1rem 2rem 1.5rem;
+}
+
+.welcome-founder-card {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  gap: 1.75rem;
+  align-items: flex-start;
+  padding: 2rem;
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.welcome-founder-photo {
+  flex: 0 0 96px;
+}
+
+.welcome-founder-photo[hidden] {
+  display: none;
+}
+
+.welcome-founder-photo img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+}
+
+.welcome-founder h2 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.welcome-founder p {
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+
+.welcome-founder-sign {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--gold);
+  margin-bottom: 0;
+}
+
+.welcome-end {
+  text-align: center;
+}
+
+.welcome-end h2 {
+  margin-bottom: 0.5rem;
+}
+
+.welcome-end p {
+  margin-bottom: 1.5rem;
+  opacity: 0.85;
+}
+
+.welcome-end .hero-actions {
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .welcome-feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .welcome-features,
+  .welcome-reviews,
+  .welcome-end {
+    padding: 2.5rem 1.25rem;
+  }
+
+  .welcome-feature-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .welcome-feature {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    column-gap: 1rem;
+  }
+
+  .welcome-feature > img,
+  .welcome-feature .welcome-potted {
+    grid-row: span 2;
+  }
+
+  .welcome-feature > img {
+    width: 64px;
+    height: 64px;
+    margin: 0;
+  }
+
+  .welcome-feature .welcome-potted {
+    width: 64px;
+    margin: 26px 0 0;
+  }
+
+  .welcome-end .hero-actions {
+    align-items: stretch;
+  }
+
+  .welcome-founder {
+    padding: 0.5rem 1.25rem 1rem;
+  }
+
+  .welcome-founder-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .welcome-founder-photo {
+    flex-basis: auto;
+    align-self: center;
+  }
+
+  .welcome-founder h2 {
+    text-align: center;
+  }
+}
