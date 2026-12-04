@@ -96,3 +96,17 @@ async function showRecentReviews() {
   section.hidden = false;
 }
 showRecentReviews();
+
+// The founder's note shows Noel's profile picture, from their profile, so it
+// stays current when they change it. Without one, the note shows on its own.
+async function showFounderPhoto() {
+  if (typeof supabaseClient === "undefined") return;
+  try {
+    const { data } = await supabaseClient.from("profiles").select("avatar_path").eq("username", "Noel").maybeSingle();
+    if (!data || !data.avatar_path) return;
+    const link = document.querySelector(".welcome-founder-photo");
+    link.querySelector("img").src = supabaseClient.storage.from("avatars").getPublicUrl(data.avatar_path).data.publicUrl;
+    link.hidden = false;
+  } catch (e) { /* the note is fine without it */ }
+}
+showFounderPhoto();

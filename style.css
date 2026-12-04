@@ -9996,6 +9996,59 @@ dialog.daily-dialog {
   margin-top: 1.5rem;
 }
 
+/* A note from the founder, with their profile picture */
+.welcome-founder {
+  padding: 1rem 2rem 1.5rem;
+}
+
+.welcome-founder-card {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  gap: 1.75rem;
+  align-items: flex-start;
+  padding: 2rem;
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.welcome-founder-photo {
+  flex: 0 0 96px;
+}
+
+.welcome-founder-photo[hidden] {
+  display: none;
+}
+
+.welcome-founder-photo img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+}
+
+.welcome-founder h2 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.welcome-founder p {
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+
+.welcome-founder-sign {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--gold);
+  margin-bottom: 0;
+}
+
 .welcome-end {
   text-align: center;
 }
@@ -10055,5 +10108,25 @@ dialog.daily-dialog {
 
   .welcome-end .hero-actions {
     align-items: stretch;
+  }
+
+  .welcome-founder {
+    padding: 0.5rem 1.25rem 1rem;
+  }
+
+  .welcome-founder-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .welcome-founder-photo {
+    flex-basis: auto;
+    align-self: center;
+  }
+
+  .welcome-founder h2 {
+    text-align: center;
   }
 }
