@@ -7,18 +7,18 @@
 --  file makes them appear straight away, and anyone who has already done
 --  one since December 6 gets it then.
 --
---  Week 2 (25 Byome points each, points only for now):
+--  Week 2 (25 Byome points each unless noted; points only for now):
 --   Ghosts of Christmas Past  a review ticked "This is a Ghost of Christmas
 --                             Past" (the "I no longer use this" box, with
 --                             Christmas wording)
---   Christmas Caroling        like Community posts by 3 different members
+--   Christmas Caroling (50)   like Community posts by 3 different members
 --   Comfort and Joy           a review written from December 6 gets 2
 --                             Helpful marks from other members
 --   Santa's Little Helper     a gift idea (50+ characters) in the pinned
 --                             gift-guide post
 --   Fresh Snowfall            3 product suggestions (made from December 6)
 --                             approved
---   Hot Cocoa Chat            Community posts on 2 different days
+--   Fireside Chat             Community posts on 2 different days
 --   Merry and Bright (50)     any 4 of the 6 above
 --
 -- Run in the Supabase SQL Editor. Safe to run again. Paste the whole file
@@ -53,7 +53,7 @@ insert into public.achievements (key, name, description, how_to, reward_item, ev
   ('cc-caroling', 'Christmas Caroling',
    'Spread some cheer with likes, during Cozy Christmas 2026.',
    'Like Community posts by 3 different members. Liking your own posts doesn''t count.',
-   null, 'christmas-2026', 25, 61, 2, '2026-12-06 00:00 America/Chicago', null),
+   null, 'christmas-2026', 50, 61, 2, '2026-12-06 00:00 America/Chicago', null),
   ('cc-comfort-joy', 'Comfort and Joy',
    'Wrote a review others found helpful, during Cozy Christmas 2026.',
    'Write a new review, and have it marked Helpful by at least 2 other members. Only reviews written from December 6 count.',
@@ -66,7 +66,7 @@ insert into public.achievements (key, name, description, how_to, reward_item, ev
    'Added 3 products to Byome, during Cozy Christmas 2026.',
    'Suggest products that aren''t on Byome yet. It counts once 3 of your suggestions from December 6 have been approved.',
    null, 'christmas-2026', 25, 64, 2, '2026-12-06 00:00 America/Chicago', null),
-  ('cc-hot-cocoa', 'Hot Cocoa Chat',
+  ('cc-hot-cocoa', 'Fireside Chat',
    'Started conversations on 2 days, during Cozy Christmas 2026.',
    'Make a Community post on 2 different days: a question, a tip or something you''re loving.',
    null, 'christmas-2026', 25, 65, 2, '2026-12-06 00:00 America/Chicago', null),
@@ -166,7 +166,7 @@ begin
 end $$;
 revoke execute on function public.cc_check_snowfall(uuid) from public, anon, authenticated;
 
--- Hot Cocoa Chat: posts on 2 different days (Central time)
+-- Fireside Chat: posts on 2 different days (Central time)
 create or replace function public.cc_check_cocoa(p_user uuid) returns void
 language plpgsql security definer set search_path to public as $$
 declare e events := cozy_christmas();
@@ -197,7 +197,7 @@ drop trigger if exists cc_after_review on public.reviews;
 create trigger cc_after_review after insert or update of held_at, seasonal, no_longer_using on public.reviews
   for each row execute function public.cc_on_review();
 
--- Posts: Secret Santa (as before), Hot Cocoa Chat, and Christmas Caroling
+-- Posts: Secret Santa (as before), Fireside Chat, and Christmas Caroling
 -- for anyone who liked a post that comes back from being held
 create or replace function public.cc_on_post() returns trigger
 language plpgsql security definer set search_path to public as $$
@@ -299,6 +299,97 @@ end $$;
 revoke execute on function public.set_challenge_post(text, text) from public, anon, authenticated;
 
 
+-- ---------- The Events page ----------
+-- (the same as in 2027-01-06-cozy-christmas.sql, plus: each challenge's own
+-- post, and progress for week 2's counted challenges)
+create or replace function public.event_overview(p_event text) returns jsonb
+language plpgsql stable security definer set search_path to public as $$
+declare
+  me uuid := auth.uid();
+  e events%rowtype;
+  status text;
+  list jsonb;
+begin
+  select * into e from events where key = p_event;
+  if not found then return null; end if;
+  status := case when now() < e.starts_at then 'upcoming' when now() <= e.ends_at then 'live'
+                 when now() <= e.grace_until then 'finishing' else 'ended' end;
+  if status = 'upcoming' then
+    return jsonb_build_object('key', e.key, 'name', e.name, 'status', status, 'biome', e.biome,
+      'starts_at', e.starts_at, 'ends_at', e.ends_at, 'grace_until', e.grace_until);
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'key', a.key, 'name', a.name, 'how_to', a.how_to, 'points', a.event_points,
+    'week', a.week, 'drops_at', a.drops_at, 'bonus', a.bonus_need is not null, 'points_only', a.points_only,
+    'post_id', a.thread_post_id,
+    'reward', case when i.key is not null then jsonb_build_object(
+      'key', i.key, 'name', i.name, 'image', i.image, 'kind', i.kind, 'rarity', i.rarity, 'size', i.size, 'over_pot', i.over_pot) end,
+    'earned', me is not null and exists (select 1 from user_achievements u where u.user_id = me and u.achievement_key = a.key),
+    'qualified', me is not null and exists (select 1 from event_qualifications q where q.user_id = me and q.achievement_key = a.key),
+    'progress', case
+      when me is null then null
+      when a.key = 'hh-fresh-blood' then jsonb_build_object('have', (select count(*) from products p
+        where p.suggested_by = me and p.status = 'approved' and p.created_at between e.starts_at and e.ends_at), 'need', 3)
+      when a.key = 'hh-friendly-ghost' then jsonb_build_object('have', (select count(*) from referrals r
+        where r.referrer_id = me and r.created_at between e.starts_at and e.ends_at
+          and exists (select 1 from posts p where p.user_id = r.referred_id and p.held_at is null)
+          and exists (select 1 from reviews v where v.user_id = r.referred_id and v.held_at is null)), 'need', 2)
+      when a.key = 'hh-bait-the-trap' then jsonb_build_object('have', coalesce((select max(n) from (
+        select count(distinct v.user_id) n from posts p join polls pl on pl.post_id = p.id
+        join poll_votes v on v.post_id = p.id and v.user_id <> me
+        where p.user_id = me and pl.created_at between e.starts_at and e.ends_at group by p.id) x), 0), 'need', 5)
+      when a.key = 'hh-harvest-moon' then jsonb_build_object('have', (select count(*) from event_qualifications q
+        join achievements x on x.key = q.achievement_key
+        where q.user_id = me and x.event_key = e.key and x.key <> 'hh-harvest-moon'), 'need', 5)
+      when a.key = 'cc-spread-cheer' then jsonb_build_object('have', (select count(distinct c.post_id)
+        from comments c join posts p on p.id = c.post_id
+        where c.user_id = me and p.user_id <> me and c.held_at is null and p.held_at is null
+          and c.created_at between e.starts_at and e.ends_at), 'need', 5)
+      when a.key = 'cc-advent-stamps' then jsonb_build_object('have', (select count(*) from daily_gifts g
+        where g.user_id = me and g.event_key = e.key), 'need', 3)
+      when a.key = 'cc-caroling' then jsonb_build_object('have', (select count(distinct p.user_id)
+        from likes l join posts p on p.id = l.post_id
+        where l.user_id = me and p.user_id <> me and p.held_at is null
+          and l.created_at between cc_week_2() and e.ends_at), 'need', 3)
+      when a.key = 'cc-comfort-joy' then jsonb_build_object('have', coalesce((select max(n) from (
+        select (select count(distinct k.user_id) from review_likes k where k.review_id = v.id and k.user_id <> me) n
+        from reviews v where v.user_id = me and v.held_at is null
+          and v.created_at between cc_week_2() and e.ends_at) x), 0), 'need', 2)
+      when a.key = 'cc-fresh-snowfall' then jsonb_build_object('have', (select count(*) from products p
+        where p.suggested_by = me and p.status = 'approved' and p.created_at between cc_week_2() and e.ends_at), 'need', 3)
+      when a.key = 'cc-hot-cocoa' then jsonb_build_object('have', (select count(distinct (p.created_at at time zone 'America/Chicago')::date)
+        from posts p where p.user_id = me and p.held_at is null and p.created_at between cc_week_2() and e.ends_at), 'need', 2)
+      when a.bonus_need is not null then jsonb_build_object('have', (select count(*) from event_qualifications q
+        join achievements x on x.key = q.achievement_key
+        where q.user_id = me and x.event_key = e.key and x.week = a.week and x.bonus_need is null), 'need', a.bonus_need)
+    end)
+    order by a.week desc nulls last, a.sort_order), '[]'::jsonb)
+  into list
+  from achievements a left join biome_items i on i.key = a.reward_item
+  where a.event_key = e.key and (a.drops_at is null or a.drops_at <= now());
+
+  return jsonb_build_object('key', e.key, 'name', e.name, 'tagline', e.tagline, 'status', status, 'biome', e.biome,
+    'featured', (select coalesce(jsonb_agg(x order by x.featured_at desc), '[]'::jsonb) from (
+      select p.id, p.title, p.category, p.created_at, p.featured_at, u.username,
+             (select count(*) from comments c where c.post_id = p.id and c.held_at is null) as comments
+      from posts p join profiles u on u.id = p.user_id
+      where p.event_key = e.key and p.featured_at is not null and p.held_at is null) x),
+    'posts', (select coalesce(jsonb_agg(x order by x.created_at desc), '[]'::jsonb) from (
+      select p.id, p.title, p.category, p.created_at, u.username,
+             (select count(*) from comments c where c.post_id = p.id and c.held_at is null) as comments
+      from posts p join profiles u on u.id = p.user_id
+      where p.event_key = e.key and p.featured_at is null and p.held_at is null
+      order by p.created_at desc limit 30) x),
+    'starts_at', e.starts_at, 'ends_at', e.ends_at, 'grace_until', e.grace_until,
+    'badge_image', e.badge_image, 'story_post_id', e.story_post_id, 'achievements', list,
+    'calendar', case when me is not null and e.calendar and status = 'live' then
+      daily_calendar(me) || jsonb_build_object('opened_today',
+        exists (select 1 from daily_gifts g where g.user_id = me and g.day = byome_today())) end);
+end $$;
+grant execute on function public.event_overview(text) to anon, authenticated;
+
+
 -- ---------- Adding a prize later ----------
 -- Week 2's challenges pay points straight away, so members already have
 -- the achievement. This attaches a prize and gives it to everyone who did
@@ -317,7 +408,7 @@ begin
   select * into it from biome_items where key = p_item;
   if it.key is null then return 'There''s no item "' || p_item || '" yet.'; end if;
   if a.reward_item is not null then return '"' || a.name || '" already has a prize.'; end if;
-  update achievements set reward_item = p_item where key = p_achievement;
+  update achievements set reward_item = p_item, points_only = false where key = p_achievement;
   for r in select q.user_id from event_qualifications q join profiles p on p.id = q.user_id
            where q.achievement_key = p_achievement and p.deleted_at is null loop
     insert into biome_inventory (user_id, item_key, source) values (r.user_id, p_item, 'achievement');
