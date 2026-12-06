@@ -96,7 +96,9 @@ UI.liveEvent().then((event) => {
     const seasonal = document.getElementById("review-seasonal");
     seasonal.closest("label").hidden = !event.seasonal_label;
     if (event.seasonal_label) seasonal.closest("label").lastChild.textContent = " " + event.seasonal_label;
-    document.getElementById("review-no-longer-using").closest("label").hidden = !event.no_longer_using_box;
+    const gone = document.getElementById("review-no-longer-using");
+    gone.closest("label").hidden = !event.no_longer_using_box;
+    if (event.no_longer_using_box && event.no_longer_using_label) gone.closest("label").lastChild.textContent = " " + event.no_longer_using_label;
     if (!event.seasonal_label && !event.no_longer_using_box) return;
   }
   eventField.hidden = false;

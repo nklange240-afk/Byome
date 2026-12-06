@@ -616,16 +616,19 @@ const UI = (function () {
       // (never the beta event, which beta testers can also see:
       // database/2026-12-08-beta-event.sql; until that's run, any event)
       // (each event's review checkboxes come from
-      // database/2027-01-06-cozy-christmas.sql; fine without)
+      // database/2027-01-06-cozy-christmas.sql, and the wording of "I no
+      // longer use this" from 2027-01-14-christmas-week-2.sql; fine without)
       const COLUMNS = "key, name, tagline, starts_at, ends_at, grace_until, badge_image, story_post_id";
+      const BOXES = ", seasonal_label, no_longer_using_box";
       const find = (publicOnly, extra) => {
-        let q = supabaseClient.from("events").select(COLUMNS + (extra ? ", seasonal_label, no_longer_using_box" : ""))
+        let q = supabaseClient.from("events").select(COLUMNS + (extra || ""))
           .lte("starts_at", now).gte("ends_at", now);
         if (publicOnly) q = q.eq("beta_only", false);
         return q.order("starts_at", { ascending: false }).limit(1);
       };
       liveEventPromise = typeof supabaseClient === "undefined" ? Promise.resolve(null)
-        : find(true, true).then((res) => (res.error ? find(true) : res)).then((res) => (res.error ? find(false) : res))
+        : find(true, BOXES + ", no_longer_using_label").then((res) => (res.error ? find(true, BOXES) : res))
+          .then((res) => (res.error ? find(true) : res)).then((res) => (res.error ? find(false) : res))
           .then(({ data, error }) => (error || !data || !data.length ? null : data[0]), () => null);
     }
     return liveEventPromise;
