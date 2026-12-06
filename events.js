@@ -28,6 +28,11 @@ const ACTION_LINKS = {
   "cc-spread-cheer": { href: "feed.html", text: "Go to the Community" },
   "cc-secret-santa": { href: "invite.html", text: "Invite a friend" },
   "cc-advent-stamps": { href: "feed.html", text: "Find today's surprise" },
+  "cc-ghosts": { href: "reviews.html", text: "Write a review" },
+  "cc-caroling": { href: "feed.html", text: "Go to the Community" },
+  "cc-comfort-joy": { href: "reviews.html", text: "Write a review" },
+  "cc-fresh-snowfall": { href: "suggest-product.html", text: "Suggest a product" },
+  "cc-hot-cocoa": { href: "feed.html", text: "Start a post" },
   "beta-make-it-yours": { href: "edit-profile.html", text: "Edit profile" },
   "beta-first-impressions": { href: "reviews.html", text: "Write a review" },
   "beta-say-hello": { href: "feed.html", text: "Go to the Community" },
@@ -57,8 +62,12 @@ function achievementCard(a, ev, loggedIn) {
   const body = el("div", "event-achievement-body");
   const title = el("h3", "event-achievement-name", a.name);
   // A challenge that needs the event's pinned post, before it's up
-  const needsPost = a.key === "hh-horror-story" || a.key === "cc-dear-santa";
-  const waitingForPost = needsPost && !ev.story_post_id && ev.status === "live";
+  // (Santa's Little Helper has its own post: a.post_id, from
+  // database/2027-01-14-christmas-week-2.sql)
+  const ownPost = a.key === "cc-santas-helper";
+  const needsPost = a.key === "hh-horror-story" || a.key === "cc-dear-santa" || ownPost;
+  const postId = ownPost ? a.post_id : ev.story_post_id;
+  const waitingForPost = needsPost && !postId && ev.status === "live";
   if (waitingForPost) title.append(" ", el("span", "event-pill is-soon", "Coming soon"));
   body.appendChild(title);
   if (a.how_to) body.appendChild(el("p", "event-achievement-how", a.how_to));
@@ -85,8 +94,8 @@ function achievementCard(a, ev, loggedIn) {
     body.appendChild(el("p", "event-note", "The post isn't up yet. Check back soon!"));
   } else if (ev.status === "live" && !a.earned && !a.qualified) {
     let link = ACTION_LINKS[a.key];
-    if ((a.key === "hh-horror-story" || a.key === "cc-dear-santa") && ev.story_post_id) {
-      link = { href: "feed.html?post=" + encodeURIComponent(ev.story_post_id), text: "Go to the post" };
+    if (needsPost && postId) {
+      link = { href: "feed.html?post=" + encodeURIComponent(postId), text: "Go to the post" };
     }
     if (link) {
       const go = el("a", "inline-link event-go", link.text);

@@ -130,5 +130,7 @@ from (values
   ('2027-01-11-cozy-knit-small.sql',      exists (select 1 from public.biome_items where key = 'cozy-knit')
                                           and not exists (select 1 from public.biome_items where key = 'cozy-knit-medium')),
   ('2027-01-12-honey-pot.sql',            exists (select 1 from public.biome_items where key = 'honey')),
-  ('2027-01-13-signup-source.sql',        exists (select 1 from tbl where name = 'signup_sources'))
+  ('2027-01-13-signup-source.sql',        exists (select 1 from tbl where name = 'signup_sources')),
+  ('2027-01-14-christmas-week-2.sql',     exists (select 1 from public.achievements where key = 'cc-merry-bright')),
+  ('2027-01-15-gingerbread-pot.sql',      exists (select 1 from public.biome_items where key = 'gingerbread'))
 ) as checks(file, ok);
