@@ -1,22 +1,23 @@
 -- =========================================================
 -- Byome: Cozy Christmas, week 2.
 --
---  Six new challenges and a bonus, open from Sunday December 6 (Central)
+--  Six new challenges and a bonus, open from Saturday December 5 (Central)
 --  until the event ends; like week 1's, they can be finished during the
---  grace period. Only things done from December 6 count. Running this
+--  grace period. Only things done from December 5 count. Running this
 --  file makes them appear straight away, and anyone who has already done
---  one since December 6 gets it then.
+--  one since December 5 gets it then.
 --
---  Week 2 (25 Byome points each unless noted; points only for now):
+--  Week 2 (25 Byome points each unless noted; prizes to come, except
+--  Christmas Caroling, which is points only):
 --   Ghosts of Christmas Past  a review ticked "This is a Ghost of Christmas
 --                             Past" (the "I no longer use this" box, with
 --                             Christmas wording)
 --   Christmas Caroling (50)   like Community posts by 3 different members
---   Comfort and Joy           a review written from December 6 gets 2
+--   Comfort and Joy           a review written from December 5 gets 2
 --                             Helpful marks from other members
 --   Santa's Little Helper     a gift idea (50+ characters) in the pinned
 --                             gift-guide post
---   Fresh Snowfall            3 product suggestions (made from December 6)
+--   Fresh Snowfall            3 product suggestions (made from December 5)
 --                             approved
 --   Fireside Chat             Community posts on 2 different days
 --   Merry and Bright (50)     any 4 of the 6 above
@@ -29,8 +30,8 @@
 --  * After posting the gift-guide thread (this also pins and features it,
 --    and counts gift ideas already left on it):
 --      select public.set_challenge_post('cc-santas-helper', 'paste the post link here');
---  * To give a week 2 challenge a prize once its art is in (I'll add the
---    item; everyone who already did the challenge gets it too):
+--  * To give a week 2 challenge its prize once its art is in (I'll add the
+--    item; everyone who already did the challenge gets it then):
 --      select public.add_challenge_prize('cc-ghosts', 'item-key');
 -- =========================================================
 
@@ -49,38 +50,39 @@ insert into public.achievements (key, name, description, how_to, reward_item, ev
   ('cc-ghosts', 'Ghosts of Christmas Past',
    'Reviewed a ghost of Christmas past, during Cozy Christmas 2026.',
    'Review a product that still haunts you, good or bad: the one that broke you out, the one you loved but let go, the discontinued favorite. Tick "This is a Ghost of Christmas Past."',
-   null, 'christmas-2026', 25, 60, 2, '2026-12-06 00:00 America/Chicago', null),
+   null, 'christmas-2026', 25, 60, 2, '2026-12-05 00:00 America/Chicago', null),
   ('cc-caroling', 'Christmas Caroling',
    'Spread some cheer with likes, during Cozy Christmas 2026.',
    'Like Community posts by 3 different members. Liking your own posts doesn''t count.',
-   null, 'christmas-2026', 50, 61, 2, '2026-12-06 00:00 America/Chicago', null),
+   null, 'christmas-2026', 50, 61, 2, '2026-12-05 00:00 America/Chicago', null),
   ('cc-comfort-joy', 'Comfort and Joy',
    'Wrote a review others found helpful, during Cozy Christmas 2026.',
-   'Write a new review, and have it marked Helpful by at least 2 other members. Only reviews written from December 6 count.',
-   null, 'christmas-2026', 25, 62, 2, '2026-12-06 00:00 America/Chicago', null),
+   'Write a new review, and have it marked Helpful by at least 2 other members. Only reviews written from December 5 count.',
+   null, 'christmas-2026', 25, 62, 2, '2026-12-05 00:00 America/Chicago', null),
   ('cc-santas-helper', 'Santa''s Little Helper',
    'Shared a gift idea, during Cozy Christmas 2026.',
    'Share a gift idea for a beauty lover in the pinned gift-guide post. At least 50 characters.',
-   null, 'christmas-2026', 25, 63, 2, '2026-12-06 00:00 America/Chicago', null),
+   null, 'christmas-2026', 25, 63, 2, '2026-12-05 00:00 America/Chicago', null),
   ('cc-fresh-snowfall', 'Fresh Snowfall',
    'Added 3 products to Byome, during Cozy Christmas 2026.',
-   'Suggest products that aren''t on Byome yet. It counts once 3 of your suggestions from December 6 have been approved.',
-   null, 'christmas-2026', 25, 64, 2, '2026-12-06 00:00 America/Chicago', null),
+   'Suggest products that aren''t on Byome yet. It counts once 3 of your suggestions from December 5 have been approved.',
+   null, 'christmas-2026', 25, 64, 2, '2026-12-05 00:00 America/Chicago', null),
   ('cc-hot-cocoa', 'Fireside Chat',
    'Started conversations on 2 days, during Cozy Christmas 2026.',
    'Make a Community post on 2 different days: a question, a tip or something you''re loving.',
-   null, 'christmas-2026', 25, 65, 2, '2026-12-06 00:00 America/Chicago', null),
+   null, 'christmas-2026', 25, 65, 2, '2026-12-05 00:00 America/Chicago', null),
   ('cc-merry-bright', 'Merry and Bright',
    'Completed 4 week 2 challenges, during Cozy Christmas 2026.',
    'Complete any 4 of this week''s 6 challenges.',
-   null, 'christmas-2026', 50, 69, 2, '2026-12-06 00:00 America/Chicago', 4)
+   null, 'christmas-2026', 50, 69, 2, '2026-12-05 00:00 America/Chicago', 4)
 on conflict (key) do update set
   name = excluded.name, description = excluded.description, how_to = excluded.how_to,
   event_key = excluded.event_key, event_points = excluded.event_points, sort_order = excluded.sort_order,
   week = excluded.week, drops_at = excluded.drops_at, bonus_need = excluded.bonus_need,
   reward_item = coalesce(public.achievements.reward_item, excluded.reward_item);
--- points only, until a prize is added (see the top)
-update public.achievements set points_only = true
+-- Christmas Caroling is points only; the rest pay their points straight
+-- away, with "Reward coming soon" until their prize is added (see the top)
+update public.achievements set points_only = (key = 'cc-caroling')
 where key in ('cc-ghosts', 'cc-caroling', 'cc-comfort-joy', 'cc-santas-helper', 'cc-fresh-snowfall', 'cc-hot-cocoa', 'cc-merry-bright')
   and reward_item is null;
 
@@ -92,7 +94,7 @@ alter table public.achievements add column if not exists thread_post_id uuid;
 -- When week 2 starts counting
 create or replace function public.cc_week_2() returns timestamptz
 language sql stable set search_path to public as $$
-  select '2026-12-06 00:00 America/Chicago'::timestamptz
+  select '2026-12-05 00:00 America/Chicago'::timestamptz
 $$;
 
 -- Ghosts of Christmas Past
@@ -122,7 +124,7 @@ begin
 end $$;
 revoke execute on function public.cc_check_caroling(uuid) from public, anon, authenticated;
 
--- Comfort and Joy: a review from December 6 with 2 Helpful marks from
+-- Comfort and Joy: a review from December 5 with 2 Helpful marks from
 -- other members (marks given during the grace period count too)
 create or replace function public.cc_check_comfort(p_user uuid) returns void
 language plpgsql security definer set search_path to public as $$
@@ -153,7 +155,7 @@ begin
 end $$;
 revoke execute on function public.cc_check_helper(uuid) from public, anon, authenticated;
 
--- Fresh Snowfall: 3 suggestions from December 6 approved
+-- Fresh Snowfall: 3 suggestions from December 5 approved
 create or replace function public.cc_check_snowfall(p_user uuid) returns void
 language plpgsql security definer set search_path to public as $$
 declare e events := cozy_christmas();
@@ -411,10 +413,16 @@ begin
   update achievements set reward_item = p_item, points_only = false where key = p_achievement;
   for r in select q.user_id from event_qualifications q join profiles p on p.id = q.user_id
            where q.achievement_key = p_achievement and p.deleted_at is null loop
-    insert into biome_inventory (user_id, item_key, source) values (r.user_id, p_item, 'achievement');
-    perform create_notification(r.user_id, null, 'achievement', null,
-      'A prize for "' || a.name || '" is here: ' || it.name || '. Find it under "Edit my shelf."', 'events.html');
-    n := n + 1;
+    if exists (select 1 from user_achievements u where u.user_id = r.user_id and u.achievement_key = p_achievement) then
+      -- (already has the achievement: just the prize)
+      insert into biome_inventory (user_id, item_key, source) values (r.user_id, p_item, 'achievement');
+      perform create_notification(r.user_id, null, 'achievement', null,
+        'A prize for "' || a.name || '" is here: ' || it.name || '. Find it under "Edit my shelf."', 'events.html');
+      n := n + 1;
+    elsif event_try_grant(r.user_id, p_achievement) then
+      -- (waiting for its prize: the achievement and the prize, now)
+      n := n + 1;
+    end if;
   end loop;
   return 'Done: ' || n || ' member' || case when n = 1 then '' else 's' end || ' got ' || it.name || '.';
 end $$;
@@ -422,7 +430,7 @@ revoke execute on function public.add_challenge_prize(text, text) from public, a
 
 
 -- ---------- Catching up ----------
--- Anyone who has already done a week 2 challenge since December 6
+-- Anyone who has already done a week 2 challenge since December 5
 do $$
 declare r record;
 begin
