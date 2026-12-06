@@ -8,14 +8,14 @@
 --  one since December 5 gets it then.
 --
 --  Week 2 (25 Byome points each unless noted; prizes to come, except
---  Christmas Caroling, which is points only):
+--  Christmas Caroling and Santa's Little Helper, which are points only):
 --   Ghosts of Christmas Past  a review ticked "This is a Ghost of Christmas
 --                             Past" (the "I no longer use this" box, with
 --                             Christmas wording)
 --   Christmas Caroling (50)   like Community posts by 3 different members
 --   Comfort and Joy           a review written from December 5 gets 2
 --                             Helpful marks from other members
---   Santa's Little Helper     a gift idea (50+ characters) in the pinned
+--   Santa's Little Helper (75)  a gift idea (50+ characters) in the pinned
 --                             gift-guide post
 --   Fresh Snowfall            3 product suggestions (made from December 5)
 --                             approved
@@ -62,7 +62,7 @@ insert into public.achievements (key, name, description, how_to, reward_item, ev
   ('cc-santas-helper', 'Santa''s Little Helper',
    'Shared a gift idea, during Cozy Christmas 2026.',
    'Share a gift idea for a beauty lover in the pinned gift-guide post. At least 50 characters.',
-   null, 'christmas-2026', 25, 63, 2, '2026-12-05 00:00 America/Chicago', null),
+   null, 'christmas-2026', 75, 63, 2, '2026-12-05 00:00 America/Chicago', null),
   ('cc-fresh-snowfall', 'Fresh Snowfall',
    'Added 3 products to Byome, during Cozy Christmas 2026.',
    'Suggest products that aren''t on Byome yet. It counts once 3 of your suggestions from December 5 have been approved.',
@@ -80,9 +80,10 @@ on conflict (key) do update set
   event_key = excluded.event_key, event_points = excluded.event_points, sort_order = excluded.sort_order,
   week = excluded.week, drops_at = excluded.drops_at, bonus_need = excluded.bonus_need,
   reward_item = coalesce(public.achievements.reward_item, excluded.reward_item);
--- Christmas Caroling is points only; the rest pay their points straight
--- away, with "Reward coming soon" until their prize is added (see the top)
-update public.achievements set points_only = (key = 'cc-caroling')
+-- Christmas Caroling and Santa's Little Helper are points only; the rest
+-- pay their points straight away, with "Reward coming soon" until their
+-- prize is added (see the top)
+update public.achievements set points_only = (key in ('cc-caroling', 'cc-santas-helper'))
 where key in ('cc-ghosts', 'cc-caroling', 'cc-comfort-joy', 'cc-santas-helper', 'cc-fresh-snowfall', 'cc-hot-cocoa', 'cc-merry-bright')
   and reward_item is null;
 
@@ -434,6 +435,12 @@ revoke execute on function public.add_challenge_prize(text, text) from public, a
 do $$
 declare r record;
 begin
+  -- (a challenge that became points only after someone did it: their
+  -- achievement now, since there's no prize to wait for)
+  for r in select q.user_id, q.achievement_key from event_qualifications q join achievements a on a.key = q.achievement_key
+           where a.week = 2 and a.points_only loop
+    perform grant_achievement(r.user_id, r.achievement_key);
+  end loop;
   if now() < cc_week_2() then return; end if;
   for r in select id from profiles where deleted_at is null loop
     perform cc_check_ghost(r.id);
