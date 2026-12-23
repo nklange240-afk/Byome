@@ -8,6 +8,24 @@ if (Date.now() < WELCOME_TREE_ENDS.getTime()) {
   document.querySelectorAll(".welcome-gift").forEach((el) => { el.hidden = false; });
 }
 
+// Where the visitor came from can change the headline (?from=tyb: people
+// looking for a new beauty community; Byome has no discount codes, so
+// that's said plainly). Anything else keeps the page as written.
+const WELCOME_HEADLINES = {
+  tyb: {
+    title: "A beauty community where what you earn stays yours",
+    sub: "Honest reviews, friendly people and a little hand-drawn shelf you grow as you go. "
+      + "Byome has no discount codes: points are for your shelf, so nobody can change their worth overnight.",
+  },
+};
+(function () {
+  const from = (new URLSearchParams(window.location.search).get("from") || "").toLowerCase();
+  const h = WELCOME_HEADLINES[from];
+  if (!h) return;
+  document.getElementById("welcome-title").textContent = h.title;
+  document.getElementById("welcome-sub").textContent = h.sub;
+})();
+
 // The Join buttons go straight to the form, keeping the ad's ?from= in the
 // link too, in case this browser can't remember it.
 (function () {

@@ -26,8 +26,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=229" />
-  <script src="a11y.js?v=229"></script>
+  <link rel="stylesheet" href="style.css?v=230" />
+  <script src="a11y.js?v=230"></script>
 </head>
 <body>
 
@@ -45,8 +45,9 @@
     <section class="hero welcome-hero">
       <div class="hero-text">
         <p class="signup-eyebrow">Welcome to Byome</p>
-        <h1>The beauty community for honest reviews</h1>
-        <p class="hero-sub">
+        <!-- (welcome.js can swap these for where the visitor came from, like ?from=tyb) -->
+        <h1 id="welcome-title">The beauty community for honest reviews</h1>
+        <p class="hero-sub" id="welcome-sub">
           Say what really worked and what didn't, find reviews from people with skin like yours,
           and grow a little hand-drawn shelf of plants as you go.
         </p>
@@ -104,6 +105,30 @@
       </div>
     </section>
 
+    <!-- What members can count on. Every line here has to stay true. -->
+    <section class="welcome-promise" aria-labelledby="welcome-promise-heading">
+      <h2 id="welcome-promise-heading">Our promise to members</h2>
+      <ul class="welcome-promise-list">
+        <li>
+          <h3>What you earn is yours</h3>
+          <p>Points and items are never taken back to change the rules on you. Points only go with the post that earned them, if it breaks the rules or you remove it yourself.</p>
+        </li>
+        <li>
+          <h3>Honest about changes</h3>
+          <p>If a change takes something away from members, I'll explain it openly. Safety fixes can happen right away, and I'll still tell you why.</p>
+        </li>
+        <li>
+          <h3>A member, not a marketing channel</h3>
+          <p>Brands don't get a say in what you write, and gifted or paid reviews are always labeled.</p>
+        </li>
+        <li>
+          <h3>A real person runs it</h3>
+          <p>Questions or worries? Write to me at <a class="inline-link" href="mailto:hello@byome.xyz">hello@byome.xyz</a>, and I'll answer myself.</p>
+        </li>
+      </ul>
+      <p class="welcome-promise-sign">&mdash; Noel, founder of Byome</p>
+    </section>
+
     <!-- A few recent reviews, filled in by welcome.js (stays hidden if none load) -->
     <section class="welcome-reviews" aria-labelledby="welcome-reviews-heading" hidden>
       <h2 id="welcome-reviews-heading">Fresh from the community</h2>
@@ -141,9 +166,9 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-client.js?v=229"></script>
-  <script src="nav-menu.js?v=229"></script>
-  <script src="ui.js?v=229"></script>
-  <script src="welcome.js?v=229"></script>
+  <script src="supabase-client.js?v=230"></script>
+  <script src="nav-menu.js?v=230"></script>
+  <script src="ui.js?v=230"></script>
+  <script src="welcome.js?v=230"></script>
 </body>
 </html>

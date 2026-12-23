@@ -9996,6 +9996,79 @@ dialog.daily-dialog {
   margin-top: 1.5rem;
 }
 
+/* Our promise to members: four short promises, signed */
+.welcome-promise {
+  padding: 3.5rem 2rem;
+}
+
+.welcome-promise h2 {
+  font-family: var(--font-heading);
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.welcome-promise-list {
+  list-style: none;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.welcome-promise-list li {
+  position: relative;
+  padding: 1.25rem 1.25rem 1.25rem 2.75rem;
+  border: 1px solid var(--moss);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* a little gold leaf, like the sign-up page's points */
+.welcome-promise-list li::before {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  top: 1.6rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0 60% 0 60%;
+  background: var(--gold);
+}
+
+.welcome-promise-list h3 {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.welcome-promise-list p {
+  line-height: 1.55;
+  opacity: 0.9;
+}
+
+.welcome-promise-sign {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-family: var(--font-heading);
+  color: var(--gold);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 700px) {
+  .welcome-promise {
+    padding: 2.5rem 1.25rem;
+  }
+
+  .welcome-promise-list {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* A note from the founder, with their profile picture */
 .welcome-founder {
   padding: 1rem 2rem 1.5rem;
