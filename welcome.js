@@ -34,83 +34,14 @@ const WELCOME_HEADLINES = {
   document.querySelectorAll(".welcome-join").forEach((a) => { a.href = href; });
 })();
 
-// The leaf drawing used for ratings (the same as reviews.js)
-function leafIcon() {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("class", "leaf-icon");
-  svg.setAttribute("aria-hidden", "true");
-  const body = document.createElementNS(ns, "path");
-  body.setAttribute("class", "leaf-body");
-  body.setAttribute("d", "M20 4C10 4 4.5 9.5 4.5 15c0 2.2 1.3 4 3.5 4C14.5 19 20 14 20 4z");
-  const vein = document.createElementNS(ns, "path");
-  vein.setAttribute("class", "leaf-vein");
-  vein.setAttribute("d", "M3.5 21C7 15 11 11.5 15 9");
-  svg.append(body, vein);
-  return svg;
-}
-
-// A few recent reviews, so visitors see real ones. The longest of the
-// latest twenty, shown newest first.
+// A few recent reviews, so visitors see real ones (review-cards.js)
 async function showRecentReviews() {
   const section = document.querySelector(".welcome-reviews");
-  if (typeof supabaseClient === "undefined") return;
-  let data = null;
-  try {
-    ({ data } = await supabaseClient.from("reviews")
-      .select("id, product_id, rating, title, body, created_at, profiles!user_id(username), products!product_id!inner(name, brand)")
-      .is("held_at", null)
-      .order("created_at", { ascending: false })
-      .limit(20));
-  } catch (e) { return; }
-  const picks = (data || [])
-    .filter((r) => r.body && r.body.trim().length >= 60 && r.products)
-    .sort((a, b) => b.body.length - a.body.length)
-    .slice(0, 3)
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  if (!section || typeof REVIEW_CARDS === "undefined") return;
+  const picks = await REVIEW_CARDS.load(3);
   if (!picks.length) return;
-
   const list = section.querySelector(".welcome-review-list");
-  for (const r of picks) {
-    const card = document.createElement("a");
-    card.className = "welcome-review";
-    card.href = "reviews.html?product=" + encodeURIComponent(r.product_id);
-
-    const product = document.createElement("p");
-    product.className = "welcome-review-product";
-    product.textContent = [r.products.brand, r.products.name].filter(Boolean).join(" ");
-
-    const rating = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
-    // Rated in leaves, drawn like the reviews page (reviews.js)
-    const stars = document.createElement("div");
-    stars.className = "review-rating welcome-review-leaves";
-    for (let i = 1; i <= 5; i++) {
-      const leaf = document.createElement("span");
-      leaf.className = "rating-leaf static" + (i <= rating ? " on" : "");
-      leaf.appendChild(leafIcon());
-      stars.appendChild(leaf);
-    }
-    stars.setAttribute("role", "img");
-    stars.setAttribute("aria-label", "Rated " + rating + " out of 5 leaves");
-
-    const title = document.createElement("h3");
-    title.textContent = r.title || "";
-
-    const body = document.createElement("p");
-    body.className = "welcome-review-body";
-    const text = r.body.trim().replace(/\s+/g, " ");
-    body.textContent = text.length > 220 ? text.slice(0, 210).replace(/\s+\S*$/, "").replace(/[.,;:!?]+$/, "") + "…" : text;
-
-    const who = document.createElement("p");
-    who.className = "welcome-review-who";
-    who.textContent = r.profiles && r.profiles.username ? "by " + r.profiles.username : "";
-
-    card.append(product, stars);
-    if (r.title) card.append(title);
-    card.append(body, who);
-    list.append(card);
-  }
+  picks.forEach((r) => list.append(REVIEW_CARDS.card(r)));
   section.hidden = false;
 }
 showRecentReviews();

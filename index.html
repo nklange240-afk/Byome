@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Byome — honest beauty reviews</title>
+  <title>Byome — the cozy beauty community</title>
   <!-- Tab icon and the preview card shown when a link is shared -->
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-badge-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
@@ -14,10 +14,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Byome" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="description" content="Honest beauty reviews from the people actually using the products, plus a community and a little shelf of plants to grow." />
+  <meta name="description" content="Byome is the cozy beauty community: talk products with real people, share what actually worked, and grow your own hand-drawn shelf as you go." />
   <meta property="og:site_name" content="Byome" />
-  <meta property="og:title" content="Byome — honest beauty reviews, grown together" />
-  <meta property="og:description" content="Honest beauty reviews from the people actually using the products, plus a community and a little shelf of plants to grow." />
+  <meta property="og:title" content="Byome — the cozy beauty community" />
+  <meta property="og:description" content="Talk products with real people, share what actually worked, and grow your own hand-drawn shelf as you go." />
   <meta property="og:image" content="https://byome.xyz/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -40,7 +40,7 @@
       "@type": "WebSite",
       "@id": "https://byome.xyz/#site",
       "name": "Byome",
-      "alternateName": "Byome honest beauty reviews",
+      "alternateName": "Byome, the cozy beauty community",
       "url": "https://byome.xyz/",
       "publisher": { "@id": "https://byome.xyz/#org" }
     },
@@ -51,7 +51,7 @@
       "url": "https://byome.xyz/",
       "logo": "https://byome.xyz/icon-512.png",
       "email": "hello@byome.xyz",
-      "description": "A free community for honest beauty reviews.",
+      "description": "The cozy beauty community: honest reviews, real people and a hand-drawn shelf to grow.",
       "sameAs": [
         "https://www.instagram.com/joinbyome/",
         "https://www.tiktok.com/@joinbyome"
@@ -82,41 +82,104 @@
 
   <!-- ===== HERO SECTION ===== -->
   <!-- The first thing a visitor sees. Short and direct. -->
-  <main>
-    <!-- Members who are logged in see a welcome back instead (home.js) -->
-    <section class="hero">
+  <main class="home-page">
+    <!-- The order matters: beauty (what it's about), community (who's
+         there), reviews and posts (what you do), the shelf (why it's fun).
+         Members who are logged in see a welcome back instead (home.js). -->
+    <section class="hero home-hero">
       <div class="hero-text">
-      <h1 id="hero-title">A community for honest beauty reviews, grown together. </h1>
-      <p class="hero-sub" id="hero-sub">
-        Review what you use, skip what you don't, and grow a little shelf of plants along the way.
-      </p>
-      <div class="hero-actions" id="hero-actions">
-        <a href="reviews.html" class="btn btn-solid">Browse reviews</a>
-        <a href="signup.html" class="btn btn-ghost">Join the community</a>
+        <p class="signup-eyebrow">Byome, the cozy beauty community</p>
+        <h1 id="hero-title">Talk beauty with real people, and grow something lovely while you do.</h1>
+        <p class="hero-sub" id="hero-sub">
+          Ask before you buy, share what actually worked (and what didn't), and watch your own
+          hand-drawn shelf fill up with every review and post.
+        </p>
+        <div class="hero-actions" id="hero-actions">
+          <a href="signup.html" class="btn btn-solid">Join free</a>
+          <a href="reviews.html" class="btn btn-ghost">Look around first</a>
+        </div>
+        <p class="home-trust">Free to join &middot; Brands don't get a say &middot; Run by a real person</p>
       </div>
-      </div>
-      <!-- A little shelf of biome plants (made from the biome art; see README) -->
-      <div class="hero-art">
-        <img src="biome-assets/hero-shelf.png" width="1060" height="401"
-          alt="A row of potted plants on a painted shelf: a zebra haworthia, daisies, an African violet and a little sprout." />
+
+      <!-- A real review, and the plant it grows: what Byome is, in one picture
+           (home.js fills in the review; the shelf shows on its own until then) -->
+      <div class="home-hero-art">
+        <div class="home-hero-review" hidden></div>
+        <div class="home-hero-grow">
+          <div class="welcome-potted home-hero-pot" aria-hidden="true">
+            <img class="biome-pot" src="biome-assets/pot-terra-cotta.png" alt="" />
+            <img class="biome-plant plant-welcome-sprout" src="biome-assets/plant-welcome-sprout.png" alt="" />
+            <img class="biome-pot-front" src="biome-assets/pot-terra-cotta-front.png" alt="" />
+          </div>
+          <p class="home-hero-caption">Every review grows your shelf</p>
+        </div>
       </div>
     </section>
 
-    <!-- ===== WHY BYOME SECTION ===== -->
-    <section class="why" id="about">
-      <div class="why-item">
-        <h2>Honest, by design</h2>
-        <p>Reviews are rewarded for being detailed and thoughtful, regardless of whether the review is negative or positive. </p>
+    <section class="home-how" aria-labelledby="home-how-heading">
+      <h2 id="home-how-heading">How Byome works</h2>
+      <ol class="home-steps">
+        <li>
+          <span class="home-step-num" aria-hidden="true">1</span>
+          <h3>Share what you use</h3>
+          <p>Review a product, ask a question or swap tips with people who get it. Good or bad, every honest opinion counts.</p>
+        </li>
+        <li>
+          <span class="home-step-num" aria-hidden="true">2</span>
+          <h3>Earn Byome points</h3>
+          <p>Reviews, posts and helpful answers earn points. Thoughtful, detailed reviews earn the most, whatever their rating.</p>
+        </li>
+        <li>
+          <span class="home-step-num" aria-hidden="true">3</span>
+          <h3>Grow your shelf</h3>
+          <p>Spend points on hand-drawn plants, pots and decorations. Your shelf is yours to keep, and no two look alike.</p>
+        </li>
+      </ol>
+      <div class="home-shelf">
+        <img src="biome-assets/hero-shelf.png" width="1060" height="401"
+          alt="A member's shelf: a zebra haworthia, daisies, an African violet and a little sprout in painted pots." />
       </div>
-      <div class="why-item">
-        <h2>Built by people who know beauty</h2>
-        <p>Byome is founded and run by people who have spent years building our own routines. We understand the highs, lows, and struggles of finding products that work.</p>
+    </section>
+
+    <!-- Real reviews, one critical when there is one (home.js; hidden if none load) -->
+    <section class="welcome-reviews home-reviews" aria-labelledby="home-reviews-heading" hidden>
+      <h2 id="home-reviews-heading">Real reviews from real members</h2>
+      <div class="welcome-review-list"></div>
+      <p class="welcome-more"><a class="inline-link" href="reviews.html">Read all the reviews</a></p>
+    </section>
+
+    <!-- What members can count on. Every line here has to stay true. -->
+    <section class="welcome-promise" aria-labelledby="home-promise-heading">
+      <h2 id="home-promise-heading">Our promise to members</h2>
+      <ul class="welcome-promise-list">
+        <li>
+          <h3>What you earn is yours</h3>
+          <p>Points and items are never taken back to change the rules on you. Points only go with the post that earned them, if it breaks the rules or you remove it yourself.</p>
+        </li>
+        <li>
+          <h3>Honest about changes</h3>
+          <p>If a change takes something away from members, I'll explain it openly. Safety fixes can happen right away, and I'll still tell you why.</p>
+        </li>
+        <li>
+          <h3>A member, not a marketing channel</h3>
+          <p>Brands don't get a say in what you write, and gifted or paid reviews are always labeled.</p>
+        </li>
+        <li>
+          <h3>A real person runs it</h3>
+          <p>Questions or worries? Write to me at <a class="inline-link" href="mailto:hello@byome.xyz">hello@byome.xyz</a>, and I'll answer myself.</p>
+        </li>
+      </ul>
+      <p class="welcome-promise-sign">&mdash; Noel, founder of Byome</p>
+    </section>
+
+    <section class="welcome-end">
+      <h2>Come grow with us</h2>
+      <p>Free to join, and it only takes a minute.</p>
+      <div class="hero-actions">
+        <a href="signup.html" class="btn btn-solid">Join free</a>
+        <a href="reviews.html" class="btn btn-ghost">Look around first</a>
       </div>
-      <div class="why-item">
-        <h2>A real community</h2>
-        <p>Ask questions, share what's working, and celebrate wins together.</p>
-      </div>
-      <p class="about-contact">More <a class="inline-link" href="about.html">about Byome</a>, <a class="inline-link" href="faq.html">common questions</a> and <a class="inline-link" href="p/index.html">every product</a>. Questions, ideas or feedback? Email us at <a class="inline-link" href="mailto:hello@byome.xyz">hello@byome.xyz</a>.</p>
+      <p class="about-contact">More <a class="inline-link" href="about.html">about Byome</a>, <a class="inline-link" href="faq.html">common questions</a> and <a class="inline-link" href="p/index.html">every product</a>.</p>
     </section>
   </main>
 
@@ -130,6 +193,7 @@
   <script src="nav-menu.js?v=230"></script>
   <script src="ui.js?v=230"></script>
   <script src="daily.js?v=230"></script>
+  <script src="review-cards.js?v=230"></script>
   <script src="home.js?v=230"></script>
 </body>
 </html>

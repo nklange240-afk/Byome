@@ -10203,3 +10203,168 @@ dialog.daily-dialog {
     text-align: center;
   }
 }
+
+/* =========================================================
+   HOMEPAGE (index.html): the cozy beauty community
+   ========================================================= */
+.home-trust {
+  margin-top: 1.1rem;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+/* A real review, and the sprout it grows */
+.home-hero-art {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.home-hero-review {
+  flex: 1 1 auto;
+  max-width: 380px;
+  transform: rotate(-1.5deg);
+}
+
+.home-hero-review[hidden] {
+  display: none;
+}
+
+.home-hero-review .welcome-review {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+  background: var(--forest-mid);
+}
+
+.home-hero-grow {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+/* (the plant reaches up above the pot's square, so there's room above) */
+.home-hero-pot {
+  position: relative;
+  width: 150px;
+  aspect-ratio: 1;
+  margin: 100px auto 0.5rem;
+}
+
+.home-hero-pot img {
+  max-width: none;
+}
+
+.home-hero-caption {
+  font-family: var(--font-heading);
+  color: var(--gold);
+  font-size: 1.05rem;
+  max-width: 11ch;
+  margin: 0 auto;
+  line-height: 1.25;
+}
+
+/* How Byome works: three numbered steps, then a member's shelf */
+.home-how {
+  background-color: var(--forest-mid);
+  padding: 3.5rem 2rem;
+}
+
+.home-how h2,
+.home-reviews h2 {
+  font-family: var(--font-heading);
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.home-steps {
+  list-style: none;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.home-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--forest-dark, #24402F);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.home-steps h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.home-steps p {
+  opacity: 0.85;
+  line-height: 1.5;
+}
+
+.home-shelf {
+  max-width: 640px;
+  margin: 2.5rem auto 0;
+}
+
+.home-shelf img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.home-page .welcome-end .about-contact {
+  margin-top: 1.5rem;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 760px) {
+  .home-hero-art {
+    order: 0;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .home-hero-review {
+    max-width: 100%;
+    transform: none;
+  }
+
+  .home-hero-pot {
+    width: 110px;
+    margin-top: 70px;
+  }
+
+  .home-hero-grow {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .home-hero-caption {
+    margin-bottom: 1.5rem;
+    text-align: left;
+  }
+
+  .home-steps {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .home-how {
+    padding: 2.5rem 1.25rem;
+  }
+}
