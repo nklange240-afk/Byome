@@ -19,8 +19,9 @@ Byome's shelf becomes a beauty shelf: the products a member actually uses stand 
 - Biomes stay as the background of **My shelf** only. Empties and Wishlist have fixed backdrops, so the three are instantly different. (Two new backgrounds to draw, not a version of every biome.)
 
 ## Adding products
-- **No review needed.** Anyone can add products they use in a couple of taps. Building a shelf is the easy first step for new members.
-- **Reviewed products get a small leaf badge.** Tapping any product opens a card: the product, the member's leaf rating and a snippet of their review, with "Read the review". Without a review, the card links to the product's page and invites them to write one ("You use this. How's it going?").
+- **Some form of review is required for My shelf and Empties; a quick rating is the minimum.** Adding a product asks for a leaf rating (plus, optionally, the existing quick questions): about 30 seconds a product, and every item on a shelf is backed by an opinion. A rating on its own is new: today a rating only exists inside a written review.
+- **A full written review** earns more points, gets a small leaf badge, and puts the review on the product's card. Tapping any product opens a card: the product, the member's leaf rating and a snippet of their review, with "Read the review". With only a rating, the card says "no written review yet" and invites them to write one.
+- **The Wishlist needs no review**: members add whatever they want.
 - **(to decide)** Whether the product's own reviews page shows "On 12 members' shelves", and lists members' shelves by skin type.
 
 ## Empties
@@ -61,8 +62,15 @@ They replace any "group together" setting: members group things by placing them.
 - New shop category: trays, risers, holders, and non-plant decorations. Things stay plant-heavy, but plants aren't the only focus.
 
 ## Product art
-- About 8 generic drawings to start: serum (dropper bottle), cream jar, lipstick, perfume, mascara, tube (cleanser or SPF), shampoo bottle, nail polish **(to decide: the final list, maybe liner and brush for holders)**.
-- Which drawing a product gets comes from its category, which Byome already knows.
+- **Skincare first.** Other categories come once the mechanics are nailed down.
+- **Shapes follow the packaging, not the category:** dropper bottle, pump bottle, jar, tube, pouch or sachet (sheet masks), stick, spray bottle, compact **(to decide: the final list)**. Each category has a sensible default ("moisturizer: jar"), and a product's packaging can be changed when it's wrong. Later categories reuse the same shapes.
+- **Members choose the color:** the owner's palette first (red, orange, yellow, green, blue, indigo, violet, white, black, brown, pink) as one-tap swatches, plus "More colors" for any color. The site fills the shape's color area with the chosen color. Brand art can't be recolored.
+- **Each shape is 2 or 3 files**, all PNG with a transparent background, the same canvas size and lined up exactly (at the shared scale, cropped tight, base at the bottom edge):
+  - `pkg-NAME-back.png` (optional): anything behind the color, like the back of a glass bottle.
+  - `pkg-NAME-color.png`: the color area as a flat shape in any solid color (grey is fine). Only its outline is used: opaque where the color goes, transparent everywhere else.
+  - `pkg-NAME-front.png`: anything in front of the color, like the glass, outline, cap, label, and all shading and shine. Shading is drawn semi-transparent (dark or light), so the chosen color shows through it.
+  - The site stacks them back, color, front. A glass bottle puts the glass in `front`, over the liquid. An opaque tube puts its body in `color` and its cap, label and outline in `front`.
+- **(later, maybe)** A second color area, for example a cap colored separately from the contents.
 
 ## Brands (later, with firm rules)
 Brands could sponsor decorations, or their own products' art in place of the generic drawing. To keep the member promise ("brands don't get a say"):
