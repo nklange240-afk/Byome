@@ -1,0 +1,84 @@
+# Plan: Byome shelves (agreed so far, not built yet)
+
+Byome's shelf becomes a beauty shelf: the products a member actually uses stand on it next to their plants. The decisions are the owner's. Anything marked **(to decide)** is still open. Nothing changes on the site until the mockups and the survey are done.
+
+## Why
+- Strangers couldn't tell what Byome was: the first thing they saw was a plant shelf with no beauty around it. A shelf of beauty products says "beauty" instantly.
+- It ties the fun part (the shelf) directly to the core activity (sharing what you use and what you think of it).
+- It's shareable ("my Byome shelfie"), and the hand-drawn art stays the star.
+- Closest comparison: Fragrantica's "I have / I had / I want" lists, but for all of beauty, visual and hand-drawn.
+
+## Three shelves, one toggle
+| Shelf | What's on it | Look |
+|---|---|---|
+| **My shelf** (the default, and what visitors see first) | Products the member uses now, plus plants, pots and decorations | The member's chosen biome behind it |
+| **Empties** | Finished or retired products | Its own dusty, dim backdrop, a worn plank and the Cobwebs; products look faded |
+| **Wishlist** | Products the member wants to try | Its own dreamy backdrop: clouds, gold, sparkles, maybe a rainbow; a gold shelf |
+
+- Moving a product between shelves is one tap. Underneath, it's one list: each product is on the shelf, finished or wished for.
+- Biomes stay as the background of **My shelf** only. Empties and Wishlist have fixed backdrops, so the three are instantly different. (Two new backgrounds to draw, not a version of every biome.)
+
+## Adding products
+- **No review needed.** Anyone can add products they use in a couple of taps. Building a shelf is the easy first step for new members.
+- **Reviewed products get a small leaf badge.** Tapping any product opens a card: the product, the member's leaf rating and a snippet of their review, with "Read the review". Without a review, the card links to the product's page and invites them to write one ("You use this. How's it going?").
+- **(to decide)** Whether the product's own reviews page shows "On 12 members' shelves", and lists members' shelves by skin type.
+
+## Empties
+- Moving a product to Empties asks one question: **"Would you buy it again?"** (Byome's reviews already have a would-repurchase answer.)
+  - **No:** cobwebs, and dealbreaker tags.
+  - **Yes:** "Used it up, loved it", with a shine or sparkle instead of cobwebs. A loved empty must look clearly different from a graveyard one.
+- **Dealbreaker tags** (one tap each, several allowed): Broke me out · Irritated my skin · No results · Texture · Scent · Too pricey · Packaging · Discontinued **(to decide: the final list)**.
+- Plus an optional short note: "Why I didn't repurchase" **(to decide: length, maybe 140 characters)**. Notes go through the automod and moderation like any post.
+- Product pages can add it up: "Why members moved on: Broke me out (4), Too pricey (2)".
+- Empty bottles are the same product drawings with a faded look added by the site, so they need no extra art.
+
+## Wishlist
+- An optional note: "Why I want to try it".
+- A **"Tried a sample, want the full size"** mark, for any product (fragrance, skincare, makeup).
+- Members can get a gentle notification when a product on their wishlist gets new reviews, at most once a day.
+- Later, it shows real demand, which is useful for brand partnerships.
+
+## Placement: spacing that "breathes"
+- Items keep the order the member chooses (drag to reorder). No fixed spots, no snapping.
+- The space between two items depends on their size: big pots get more room, small items sit closer to their neighbors, so a lipstick never looks stranded.
+- Spacing grows with free space, up to a limit. Past the limit, the row sits centered. When a shelf is too full for the minimum spacing, the next item starts a new plank.
+- Open shelves (planks) are the default and, at launch, the only style. The bookcase fights items of different heights. **(to decide, after the survey: whether the bookcase comes back as an optional style.)**
+
+## Scale
+- One shared drawing scale for everything: **1 cm in real life = 10 px** **(to confirm)**.
+- Products are drawn about **1.5 times real size** relative to pots, so small things stay readable on a phone. Check every mockup at phone size.
+- Each item is drawn on a canvas cropped tight around it, with its base touching the bottom edge. Existing plants and pots get cropped to this, not redrawn.
+
+## Trays, risers and holders (collectible)
+They replace any "group together" setting: members group things by placing them.
+- **Trays:** products side by side, closer together than on the open shelf. What fits depends on width: each tray has an inside width at the drawing scale. **Pots can't go on trays** (the scale is too different).
+- **Risers:** a raised level, like a two-tier stand, so taller items show behind smaller ones. Great for perfume.
+- **Holders:** a cup or canister for skinny upright items (brushes, liners, mascaras), holding 3 to 6. The skinny items are drawn as separate pieces, so the site can stand them at different heights and angles.
+- On the open shelf, a tray, riser or holder counts as one item for spacing.
+- Trays and risers need their front lip drawn separately (like pot fronts), so items look like they sit in or on them.
+- **Everyone gets a free basic tray and holder.** Grouping is never paywalled; the collectible ones make it fun.
+- **Matching sets** (marble, acrylic, rattan, gold, seasonal): a tray, holder and riser in one style. Completing a set earns an achievement or a small sparkle: cosmetic only, never points or advantages.
+- New shop category: trays, risers, holders, and non-plant decorations. Things stay plant-heavy, but plants aren't the only focus.
+
+## Product art
+- About 8 generic drawings to start: serum (dropper bottle), cream jar, lipstick, perfume, mascara, tube (cleanser or SPF), shampoo bottle, nail polish **(to decide: the final list, maybe liner and brush for holders)**.
+- Which drawing a product gets comes from its category, which Byome already knows.
+
+## Brands (later, with firm rules)
+Brands could sponsor decorations, or their own products' art in place of the generic drawing. To keep the member promise ("brands don't get a say"):
+1. A brand's product art only appears on the shelves of members who added that product. Brands can never pay to be put on someone's shelf.
+2. It shows whatever the rating. No brand can hide a one-leaf review.
+3. Sponsored decorations are labeled (the FTC requires disclosure anyway).
+4. No real logos or packaging without the brand's permission. Everything uses generic art until a brand partners with Byome.
+
+## Before building
+1. **Mockups** by the owner, at the shared scale, including a phone-sized check.
+2. **A short survey** (about 6 questions, with mockup images), shared with members **and** outsiders: people leaving TYB, Reddit, TikTok. Ask about behavior ("would you add the products you use?"), not just opinions. Collect emails from anyone who wants to hear when it launches.
+3. **Keep finding people while it's built.** Outreach doesn't wait for the shelves.
+
+## Building it, in two stages
+1. **First:** My shelf with products (generic art, leaf badges, review cards), the new spacing, open shelves, Empties with tags and the repurchase question, a free basic tray and holder.
+2. **Then:** Wishlist (notes, sample mark, notifications), matching sets, risers, brand art.
+
+## Events
+After Cozy Christmas ends, the Events tab is hidden from everyone but beta testers for a while, to focus on core features and marketing. A simple monthly prompt in the Community, with points, keeps active members engaged.
