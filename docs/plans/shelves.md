@@ -53,6 +53,7 @@ Byome's shelf becomes a beauty shelf: the products a member actually uses stand 
   - **pots: 30%** of the way down the plank
   - **products: 28%**
   - trays, risers and holders: to decide when they're drawn, and each gets a surface of its own for the products standing on it
+  - **products on the basic tray: 67% of the way down the tray drawing** (row 182 of its 1200 × 300 canvas, where the drawing runs from row 113 to 217), so their bottoms tuck just behind the front lip and labels stay visible
 
   The current open shelves seat pots at 21% (`PLANK.floor` in biome.js), which looks slightly lifted; the update moves them to 30%.
 - Draw from the same viewpoint as the pots (slightly from above, so a lid or rim shows a sliver of its top), with light from the same side as the pots' shine.
@@ -95,9 +96,14 @@ They replace any "group together" setting: members group things by placing them.
   - The site stacks them back, color, front. A glass bottle puts the glass in `front`, over the liquid. An opaque tube puts its body in `color` and its cap, label and outline in `front`.
 - **(later, maybe)** A second color area, for example a cap colored separately from the contents.
 
+## First assets so far (in-chat tests, not on the site)
+- **Dropper bottle**, **jar** (drawn at about 1.8 times face-cream size, scaled down) and **tube** (about 4.7 × 10 cm, used as drawn), each as color and front layers.
+- **Basic tray**: about 20.9 cm outside (1043 px), as a whole-tray back file and a front-lip file. It fits a jar, a tube and a dropper with room to spare.
+
 ## Art polish (before launch, not needed for the mockups)
 - Jar: thicker body outline (it's drawn at about 1.8 times face-cream size, so its line shrinks below the pots' when scaled down), a slightly darker lid outline, and a light highlight so dark colors like Ink aren't flat.
 - Dropper bottle: a faint shadow on the liquid in the front layer, so white liquid looks rounded.
+- Tube: the white sprout nearly disappears on Cream tubes; a thin outline would fix it.
 
 ## Brands (later, with firm rules)
 Brands could sponsor decorations, or their own products' art in place of the generic drawing. To keep the member promise ("brands don't get a say"):
