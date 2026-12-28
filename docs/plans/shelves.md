@@ -49,6 +49,7 @@ Byome's shelf becomes a beauty shelf: the products a member actually uses stand 
 - The existing small pots are about 400 px wide for a pot about 10 cm across: about **40 px per cm**. Pots and plants stay as they are.
 - **Products are drawn at 50 px per cm of the real product.** That's about 1.25 times real size next to the pots, so small things stay readable on a phone, while the scale still feels realistic. Check every mockup at phone size.
 - Each item is drawn on a canvas cropped close around it: **10 px of empty space at the top, left and right, and none at the bottom**, so its base touches the bottom edge. The site lines items up by their bottom edge.
+- **Everything stands on the plank's floor line, not its top edge.** Planks (1144 × 86) have a floor line 21% of the way down the image, the middle of the plank's top surface; the current open shelves already seat pots there (`PLANK.floor` in biome.js). Every item's bottom edge goes on that line, and trays and risers get a floor line of their own, so nothing looks like it's floating or hanging off the front.
 - Draw from the same viewpoint as the pots (slightly from above, so a lid or rim shows a sliver of its top), with light from the same side as the pots' shine.
 
 ## Trays, risers and holders (collectible)
@@ -65,7 +66,23 @@ They replace any "group together" setting: members group things by placing them.
 ## Product art
 - **Skincare first.** Other categories come once the mechanics are nailed down.
 - **Shapes follow the packaging, not the category:** dropper bottle, pump bottle, jar, tube, pouch or sachet (sheet masks), stick, spray bottle, compact **(to decide: the final list)**. Each category has a sensible default ("moisturizer: jar"), and a product's packaging can be changed when it's wrong. Later categories reuse the same shapes.
-- **Members choose the color:** the owner's palette first (red, orange, yellow, green, blue, indigo, violet, white, black, brown, pink) as one-tap swatches, plus "More colors" for any color. The site fills the shape's color area with the chosen color. Brand art can't be recolored.
+- **Members choose the color:** the Byome palette first, as one-tap swatches, plus "More colors" for any color. The palette comes from the owner's own pots and Byome's colors, so products look like they belong:
+
+  | Slot | Name | Color | Taken from |
+  |---|---|---|---|
+  | Red | Rosehip | `#B5473F` | the Terra cotta pot, a little redder |
+  | Orange | Apricot | `#E08A3C` | a softer Harvest orange |
+  | Yellow | Buttercup | `#EFC96A` | the Buttercup pot |
+  | Green | Fern | `#6E9A5A` | Byome's moss green |
+  | Blue | Speckled blue | `#6F9CC0` | the Blue speckled pot |
+  | Indigo | Twilight | `#4B5A9A` | a dusky blue-violet |
+  | Violet | Lilac | `#A88BC9` | the Lilac pot, a shade deeper |
+  | White | Cream | `#F3EDE0` | Byome's cream |
+  | Black | Ink | `#2E2B2A` | the Midnight black pot |
+  | Brown | Cocoa | `#7A5238` | the Gingerbread and Honey pots |
+  | Pink | Blush | `#E3A1BC` | the Sweetheart and Blush pots |
+
+  Inside glass bottles the colors look softer, because the glass layer adds a light tint over them. Opaque packaging shows them exactly. The site fills the shape's color area with the chosen color. Brand art can't be recolored.
 - **Each shape is 2 or 3 files**, all PNG with a transparent background, the same canvas size and lined up exactly (at the shared scale, cropped tight, base at the bottom edge):
   - `pkg-NAME-back.png` (optional): anything behind the color, like the back of a glass bottle.
   - `pkg-NAME-color.png`: the color area as a flat shape in any solid color (grey is fine). Only its outline is used: opaque where the color goes, transparent everywhere else.
