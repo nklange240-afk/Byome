@@ -49,7 +49,12 @@ Byome's shelf becomes a beauty shelf: the products a member actually uses stand 
 - The existing small pots are about 400 px wide for a pot about 10 cm across: about **40 px per cm**. Pots and plants stay as they are.
 - **Products are drawn at 50 px per cm of the real product.** That's about 1.25 times real size next to the pots, so small things stay readable on a phone, while the scale still feels realistic. Check every mockup at phone size.
 - Each item is drawn on a canvas cropped close around it: **10 px of empty space at the top, left and right, and none at the bottom**, so its base touches the bottom edge. The site lines items up by their bottom edge.
-- **Everything stands on the plank's floor line, not its top edge.** Planks (1144 × 86) have a floor line 21% of the way down the image, the middle of the plank's top surface; the current open shelves already seat pots there (`PLANK.floor` in biome.js). Every item's bottom edge goes on that line, and trays and risers get a floor line of their own, so nothing looks like it's floating or hanging off the front.
+- **Everything stands on the plank's top surface, not its top edge.** On a plank (1144 × 86), the top surface runs from about 8% of the way down the image (its back edge) to about 37% (its front edge). Each kind of item has its own seat height on that surface, where its bottom edge goes:
+  - **pots: 30%** of the way down the plank
+  - **products: 28%**
+  - trays, risers and holders: to decide when they're drawn, and each gets a surface of its own for the products standing on it
+
+  The current open shelves seat pots at 21% (`PLANK.floor` in biome.js), which looks slightly lifted; the update moves them to 30%.
 - Draw from the same viewpoint as the pots (slightly from above, so a lid or rim shows a sliver of its top), with light from the same side as the pots' shine.
 
 ## Trays, risers and holders (collectible)
