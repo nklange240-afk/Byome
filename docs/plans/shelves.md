@@ -46,9 +46,10 @@ Byome's shelf becomes a beauty shelf: the products a member actually uses stand 
 - Open shelves (planks) are the default and, at launch, the only style. The bookcase fights items of different heights. **(to decide, after the survey: whether the bookcase comes back as an optional style.)**
 
 ## Scale
-- One shared drawing scale for everything: **1 cm in real life = 10 px** **(to confirm)**.
-- Products are drawn about **1.5 times real size** relative to pots, so small things stay readable on a phone. Check every mockup at phone size.
-- Each item is drawn on a canvas cropped tight around it, with its base touching the bottom edge. Existing plants and pots get cropped to this, not redrawn.
+- The existing small pots are about 400 px wide for a pot about 10 cm across: about **40 px per cm**. Pots and plants stay as they are.
+- **Products are drawn at 50 px per cm of the real product.** That's about 1.25 times real size next to the pots, so small things stay readable on a phone, while the scale still feels realistic. Check every mockup at phone size.
+- Each item is drawn on a canvas cropped close around it: **10 px of empty space at the top, left and right, and none at the bottom**, so its base touches the bottom edge. The site lines items up by their bottom edge.
+- Draw from the same viewpoint as the pots (slightly from above, so a lid or rim shows a sliver of its top), with light from the same side as the pots' shine.
 
 ## Trays, risers and holders (collectible)
 They replace any "group together" setting: members group things by placing them.
