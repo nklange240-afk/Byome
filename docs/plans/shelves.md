@@ -95,6 +95,10 @@ They replace any "group together" setting: members group things by placing them.
   - The site stacks them back, color, front. A glass bottle puts the glass in `front`, over the liquid. An opaque tube puts its body in `color` and its cap, label and outline in `front`.
 - **(later, maybe)** A second color area, for example a cap colored separately from the contents.
 
+## Art polish (before launch, not needed for the mockups)
+- Jar: thicker body outline (it's drawn at about 1.8 times face-cream size, so its line shrinks below the pots' when scaled down), a slightly darker lid outline, and a light highlight so dark colors like Ink aren't flat.
+- Dropper bottle: a faint shadow on the liquid in the front layer, so white liquid looks rounded.
+
 ## Brands (later, with firm rules)
 Brands could sponsor decorations, or their own products' art in place of the generic drawing. To keep the member promise ("brands don't get a say"):
 1. A brand's product art only appears on the shelves of members who added that product. Brands can never pay to be put on someone's shelf.
