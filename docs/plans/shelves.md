@@ -121,5 +121,9 @@ Brands could sponsor decorations, or their own products' art in place of the gen
 1. **First:** My shelf with products (generic art, leaf badges, review cards), the new spacing, open shelves, Empties with tags and the repurchase question, a free basic tray and holder.
 2. **Then:** Wishlist (notes, sample mark, notifications), matching sets, risers, brand art.
 
+## Later ideas (from the survey)
+- **Vanity:** a beauty-themed upgrade from shelves (mirror, tabletop, drawers). Unlocked through levels or Helpful marks, not raw review count, so it never rewards rushed reviews. A large piece of art, so it comes after the first launch.
+- **Mirror stickers:** little hand-drawn stickers with a word or two, stuck on the vanity mirror. Earned from events, levels and calendar stamps, and giftable: a member can send one to say thanks for a helpful review, which makes it the "compliments on shelves" feature. Phrases are Byome's own, in its cozy, plant-themed voice ("Growing on me", "Rooting for you", "Glow at your own pace"), never another brand's slogans.
+
 ## Events
 After Cozy Christmas ends, the Events tab is hidden from everyone but beta testers for a while, to focus on core features and marketing. A simple monthly prompt in the Community, with points, keeps active members engaged.
